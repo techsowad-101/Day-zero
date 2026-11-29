@@ -7,36 +7,36 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-private val DarkAmoledColorScheme = darkColorScheme(
-    primary = NeonCyan,
-    onPrimary = DarkBackground,
-    primaryContainer = DarkSurfaceVariant,
-    onPrimaryContainer = NeonCyan,
-    secondary = NeonGreen,
-    onSecondary = DarkBackground,
-    secondaryContainer = DarkSurfaceVariant,
-    onSecondaryContainer = NeonGreen,
-    tertiary = WarmGold,
-    onTertiary = DarkBackground,
-    tertiaryContainer = DarkSurfaceVariant,
-    onTertiaryContainer = WarmGold,
-    background = DarkBackground,
+private val LiquidGlassColorScheme = darkColorScheme(
+    primary = GlassCyan,
+    onPrimary = LiquidDarkBackground,
+    primaryContainer = LiquidCardSurfaceElevated,
+    onPrimaryContainer = GlassCyan,
+    secondary = GlassSilver,
+    onSecondary = LiquidDarkBackground,
+    secondaryContainer = LiquidCardSurfaceElevated,
+    onSecondaryContainer = GlassSilver,
+    tertiary = GlassGold,
+    onTertiary = LiquidDarkBackground,
+    tertiaryContainer = LiquidCardSurfaceElevated,
+    onTertiaryContainer = GlassGold,
+    background = LiquidDarkBackground,
     onBackground = PureWhite,
-    surface = DarkSurface,
+    surface = LiquidCardSurface,
     onSurface = PureWhite,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = TextMuted,
-    outline = DarkCardBorder,
-    outlineVariant = DarkCardBorder,
-    error = AlertRed,
+    surfaceVariant = LiquidCardSurfaceElevated,
+    onSurfaceVariant = TextMutedGray,
+    outline = LiquidBorder,
+    outlineVariant = LiquidBorderHighlight,
+    error = GlassRed,
     onError = PureWhite,
 )
 
-private val AppShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+private val LiquidGlassShapes = Shapes(
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(22.dp),
+    large = RoundedCornerShape(30.dp),
+    extraLarge = RoundedCornerShape(38.dp),
 )
 
 @Composable
@@ -44,9 +44,9 @@ fun StreakUpTheme(
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = DarkAmoledColorScheme,
+        colorScheme = LiquidGlassColorScheme,
         typography = StreakTypography,
-        shapes = AppShapes,
+        shapes = LiquidGlassShapes,
         content = content,
     )
 }

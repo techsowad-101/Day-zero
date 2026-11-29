@@ -87,6 +87,7 @@ fun StreakUpApp() {
             HistoryScreen(
                 viewModel = streakViewModel,
                 onNavigateHome = { navController.navigate(ROUTE_HOME) { popUpTo(ROUTE_HOME) { inclusive = true } } },
+                onNavigateNewStreak = { navController.navigate(ROUTE_NEW_STREAK) { popUpTo(ROUTE_HOME) } },
                 onNavigateHistory = { },
                 onNavigateAchievements = { navController.navigate(ROUTE_ACHIEVEMENTS) { popUpTo(ROUTE_HOME) } },
                 onNavigateSettings = { navController.navigate(ROUTE_SETTINGS) { popUpTo(ROUTE_HOME) } },
@@ -96,6 +97,7 @@ fun StreakUpApp() {
             AchievementsScreen(
                 viewModel = streakViewModel,
                 onNavigateHome = { navController.navigate(ROUTE_HOME) { popUpTo(ROUTE_HOME) { inclusive = true } } },
+                onNavigateNewStreak = { navController.navigate(ROUTE_NEW_STREAK) { popUpTo(ROUTE_HOME) } },
                 onNavigateHistory = { navController.navigate(ROUTE_HISTORY) { popUpTo(ROUTE_HOME) } },
                 onNavigateAchievements = { },
                 onNavigateSettings = { navController.navigate(ROUTE_SETTINGS) { popUpTo(ROUTE_HOME) } },
@@ -105,6 +107,7 @@ fun StreakUpApp() {
             SettingsScreen(
                 viewModel = streakViewModel,
                 onNavigateHome = { navController.navigate(ROUTE_HOME) { popUpTo(ROUTE_HOME) { inclusive = true } } },
+                onNavigateNewStreak = { navController.navigate(ROUTE_NEW_STREAK) { popUpTo(ROUTE_HOME) } },
                 onNavigateHistory = { navController.navigate(ROUTE_HISTORY) { popUpTo(ROUTE_HOME) } },
                 onNavigateAchievements = { navController.navigate(ROUTE_ACHIEVEMENTS) { popUpTo(ROUTE_HOME) } },
                 onNavigateSettings = { },

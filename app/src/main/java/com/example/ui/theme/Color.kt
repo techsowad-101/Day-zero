@@ -2,21 +2,35 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Sleek Dark AMOLED Theme Palette (inspired by fitness & habit tracker reference)
-val DarkBackground = Color(0xFF090A0F)
-val DarkSurface = Color(0xFF13151D)
-val DarkSurfaceVariant = Color(0xFF1D212E)
-val DarkCardBorder = Color(0xFF2A2F42)
+// Dark Gray Liquid Glass Palette
+val LiquidDarkBackground = Color(0xFF0C0C0E)
+val LiquidCardSurface = Color(0x12FFFFFF) // 7% white translucent glass
+val LiquidCardSurfaceElevated = Color(0x1CFFFFFF) // 11% white translucent glass
+val LiquidBorder = Color(0x26FFFFFF) // 15% white subtle border
+val LiquidBorderHighlight = Color(0x4DFFFFFF) // 30% white reflection
 
 val PureWhite = Color(0xFFFFFFFF)
-val TextMuted = Color(0xFF94A3B8)
-val TextSubtle = Color(0xFF64748B)
+val TextLightGray = Color(0xFFE2E8F0)
+val TextMutedGray = Color(0xFF94A3B8)
+val TextDarkSubtle = Color(0xFF64748B)
 
-// Neon / Vibrant Accents
-val NeonCyan = Color(0xFF06B6D4)
-val NeonGreen = Color(0xFF10B981)
-val ElectricPurple = Color(0xFF8B5CF6)
-val VibrantBlue = Color(0xFF3B82F6)
-val WarmGold = Color(0xFFF59E0B)
-val NeonPink = Color(0xFFEC4899)
-val AlertRed = Color(0xFFEF4444)
+val GlassCyan = Color(0xFF06B6D4)
+val GlassSilver = Color(0xFFCBD5E1)
+val GlassGreen = Color(0xFF10B981)
+val GlassGold = Color(0xFFF59E0B)
+val GlassRed = Color(0xFFEF4444)
+
+// Compatibility Aliases for Theme Color Names
+val DarkBackground = LiquidDarkBackground
+val DarkSurface = LiquidCardSurface
+val DarkSurfaceVariant = LiquidCardSurfaceElevated
+val DarkCardBorder = LiquidBorder
+val TextMuted = TextMutedGray
+val TextSubtle = TextDarkSubtle
+val NeonCyan = GlassCyan
+val NeonGreen = GlassGreen
+val WarmGold = GlassGold
+val AlertRed = GlassRed
+val ElectricPurple = GlassCyan
+val VibrantBlue = GlassCyan
+val NeonPink = GlassGold

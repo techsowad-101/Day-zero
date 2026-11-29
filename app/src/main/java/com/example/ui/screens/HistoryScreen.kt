@@ -14,11 +14,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,7 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,22 +44,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.StreakHistoryEntry
 import com.example.model.UiState
 import com.example.ui.StreakViewModel
-import com.example.ui.theme.DarkBackground
-import com.example.ui.theme.DarkCardBorder
-import com.example.ui.theme.DarkSurface
-import com.example.ui.theme.DarkSurfaceVariant
-import com.example.ui.theme.NeonCyan
+import com.example.ui.components.GlassSidebar
+import com.example.ui.theme.GlassCyan
+import com.example.ui.theme.GlassGold
+import com.example.ui.theme.LiquidBorder
+import com.example.ui.theme.LiquidCardSurface
+import com.example.ui.theme.LiquidCardSurfaceElevated
+import com.example.ui.theme.LiquidDarkBackground
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextSubtle
-import com.example.ui.theme.WarmGold
+import com.example.ui.theme.TextMutedGray
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -70,6 +67,7 @@ import java.util.Locale
 fun HistoryScreen(
     viewModel: StreakViewModel,
     onNavigateHome: () -> Unit,
+    onNavigateNewStreak: () -> Unit,
     onNavigateHistory: () -> Unit,
     onNavigateAchievements: () -> Unit,
     onNavigateSettings: () -> Unit,
@@ -77,6 +75,7 @@ fun HistoryScreen(
     val historyState by viewModel.historyState.collectAsStateWithLifecycle()
     val streaksState by viewModel.streaksState.collectAsStateWithLifecycle()
     var selectedStreakId by remember { mutableStateOf<String?>(null) }
+    var isSidebarOpen by remember { mutableStateOf(false) }
 
     val entries = (historyState as? UiState.Success)?.data.orEmpty()
     val streaks = (streaksState as? UiState.Success)?.data.orEmpty()
@@ -87,25 +86,25 @@ fun HistoryScreen(
     val bestLoggedDays = remember(entries) { entries.maxOfOrNull { it.daysAchieved } ?: 0L }
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = LiquidDarkBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             NavigationBar(
-                containerColor = DarkSurface,
+                containerColor = LiquidDarkBackground,
                 tonalElevation = 0.dp,
-                modifier = Modifier.border(1.dp, DarkCardBorder)
+                modifier = Modifier.border(1.dp, LiquidBorder)
             ) {
                 NavigationBarItem(
                     selected = false,
                     onClick = onNavigateHome,
-                    icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") },
+                    icon = { Icon(Icons.Outlined.Menu, contentDescription = "Menu") },
                     label = { Text("Home") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = NeonCyan,
-                        unselectedIconColor = TextMuted,
-                        selectedTextColor = NeonCyan,
-                        unselectedTextColor = TextMuted,
-                        indicatorColor = DarkSurfaceVariant,
+                        selectedIconColor = GlassCyan,
+                        unselectedIconColor = TextMutedGray,
+                        selectedTextColor = GlassCyan,
+                        unselectedTextColor = TextMutedGray,
+                        indicatorColor = LiquidCardSurfaceElevated,
                     )
                 )
                 NavigationBarItem(
@@ -114,11 +113,11 @@ fun HistoryScreen(
                     icon = { Icon(Icons.Outlined.History, contentDescription = "History") },
                     label = { Text("History") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = NeonCyan,
-                        unselectedIconColor = TextMuted,
-                        selectedTextColor = NeonCyan,
-                        unselectedTextColor = TextMuted,
-                        indicatorColor = DarkSurfaceVariant,
+                        selectedIconColor = GlassCyan,
+                        unselectedIconColor = TextMutedGray,
+                        selectedTextColor = GlassCyan,
+                        unselectedTextColor = TextMutedGray,
+                        indicatorColor = LiquidCardSurfaceElevated,
                     )
                 )
                 NavigationBarItem(
@@ -127,11 +126,11 @@ fun HistoryScreen(
                     icon = { Icon(Icons.Outlined.EmojiEvents, contentDescription = "Achievements") },
                     label = { Text("Badges") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = NeonCyan,
-                        unselectedIconColor = TextMuted,
-                        selectedTextColor = NeonCyan,
-                        unselectedTextColor = TextMuted,
-                        indicatorColor = DarkSurfaceVariant,
+                        selectedIconColor = GlassCyan,
+                        unselectedIconColor = TextMutedGray,
+                        selectedTextColor = GlassCyan,
+                        unselectedTextColor = TextMutedGray,
+                        indicatorColor = LiquidCardSurfaceElevated,
                     )
                 )
                 NavigationBarItem(
@@ -140,117 +139,143 @@ fun HistoryScreen(
                     icon = { Icon(Icons.Outlined.Settings, contentDescription = "Settings") },
                     label = { Text("Settings") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = NeonCyan,
-                        unselectedIconColor = TextMuted,
-                        selectedTextColor = NeonCyan,
-                        unselectedTextColor = TextMuted,
-                        indicatorColor = DarkSurfaceVariant,
+                        selectedIconColor = GlassCyan,
+                        unselectedIconColor = TextMutedGray,
+                        selectedTextColor = GlassCyan,
+                        unselectedTextColor = TextMutedGray,
+                        indicatorColor = LiquidCardSurfaceElevated,
                     )
                 )
             }
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .statusBarsPadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Top Bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = "STREAK HISTORY",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
-                    color = PureWhite,
-                )
-                Box(
+                // Top Bar
+                Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(DarkSurfaceVariant)
-                        .border(1.dp, DarkCardBorder, RoundedCornerShape(20.dp))
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = "Record: $bestLoggedDays Days",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = WarmGold,
-                    )
-                }
-            }
-
-            LazyColumn(
-                modifier = Modifier
-                    .widthIn(max = 600.dp)
-                    .fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                if (streaks.isNotEmpty()) {
-                    item {
-                        Row(
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        IconButton(
+                            onClick = { isSidebarOpen = true },
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(LiquidCardSurface)
+                                .border(1.dp, LiquidBorder, RoundedCornerShape(12.dp))
                         ) {
-                            FilterChipItem(
-                                label = "All Streaks",
-                                selected = selectedStreakId == null,
-                                onClick = { selectedStreakId = null },
-                            )
-                            streaks.forEach { s ->
-                                FilterChipItem(
-                                    label = s.title,
-                                    selected = selectedStreakId == s.id,
-                                    onClick = { selectedStreakId = s.id },
-                                )
-                            }
+                            Icon(Icons.Outlined.Menu, contentDescription = "Menu", tint = PureWhite, modifier = Modifier.size(20.dp))
                         }
+                        Text(
+                            text = "STREAK HISTORY",
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
+                            color = PureWhite,
+                        )
                     }
-                }
-
-                if (filtered.isEmpty()) {
-                    item {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 60.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Text("📜", style = MaterialTheme.typography.displayMedium)
-                            Text(
-                                text = "NO HISTORY YET",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                color = PureWhite,
-                            )
-                            Text(
-                                text = "Completed and broken streaks will appear here.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = TextMuted,
-                            )
-                        }
-                    }
-                } else {
-                    items(filtered, key = { it.id }) { entry ->
-                        HistoryCard(
-                            entry = entry,
-                            onDelete = { viewModel.deleteHistoryEntry(entry.id) },
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(LiquidCardSurface)
+                            .border(1.dp, LiquidBorder, RoundedCornerShape(20.dp))
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "Record: $bestLoggedDays Days",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = GlassGold,
                         )
                     }
                 }
 
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
+                LazyColumn(
+                    modifier = Modifier
+                        .widthIn(max = 600.dp)
+                        .fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    if (streaks.isNotEmpty()) {
+                        item {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                FilterChipItem(
+                                    label = "All Streaks",
+                                    selected = selectedStreakId == null,
+                                    onClick = { selectedStreakId = null },
+                                )
+                                streaks.forEach { s ->
+                                    FilterChipItem(
+                                        label = s.title,
+                                        selected = selectedStreakId == s.id,
+                                        onClick = { selectedStreakId = s.id },
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (filtered.isEmpty()) {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 60.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text("📜", style = MaterialTheme.typography.displayMedium)
+                                Text(
+                                    text = "NO HISTORY YET",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                                    color = PureWhite,
+                                )
+                                Text(
+                                    text = "Completed and broken streaks will appear here.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextMutedGray,
+                                )
+                            }
+                        }
+                    } else {
+                        items(filtered, key = { it.id }) { entry ->
+                            HistoryCard(
+                                entry = entry,
+                                onDelete = { viewModel.deleteHistoryEntry(entry.id) },
+                            )
+                        }
+                    }
+
+                    item {
+                        Spacer(modifier = Modifier.height(24.dp))
+                    }
                 }
             }
+
+            GlassSidebar(
+                isOpen = isSidebarOpen,
+                onClose = { isSidebarOpen = false },
+                onNavigateHome = onNavigateHome,
+                onNavigateNewStreak = onNavigateNewStreak,
+                onNavigateHistory = onNavigateHistory,
+                onNavigateAchievements = onNavigateAchievements,
+                onNavigateSettings = onNavigateSettings,
+            )
         }
     }
 }
@@ -264,8 +289,8 @@ fun FilterChipItem(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) NeonCyan else DarkSurface)
-            .border(1.dp, if (selected) NeonCyan else DarkCardBorder, RoundedCornerShape(12.dp))
+            .background(if (selected) GlassCyan else LiquidCardSurface)
+            .border(1.dp, if (selected) GlassCyan else LiquidBorder, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
@@ -273,7 +298,7 @@ fun FilterChipItem(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-            color = if (selected) DarkBackground else PureWhite,
+            color = if (selected) LiquidDarkBackground else PureWhite,
         )
     }
 }
@@ -291,8 +316,8 @@ fun HistoryCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(DarkSurface)
-            .border(1.dp, DarkCardBorder, RoundedCornerShape(20.dp))
+            .background(LiquidCardSurface)
+            .border(1.dp, LiquidBorder, RoundedCornerShape(20.dp))
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -319,9 +344,9 @@ fun HistoryCard(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(DarkSurfaceVariant)
+                    .background(LiquidCardSurfaceElevated)
             ) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete", tint = TextMuted, modifier = Modifier.size(16.dp))
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete", tint = TextMutedGray, modifier = Modifier.size(16.dp))
             }
         }
 
@@ -330,21 +355,21 @@ fun HistoryCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column {
-                Text("DURATION", style = MaterialTheme.typography.labelSmall, color = TextSubtle)
+                Text("DURATION", style = MaterialTheme.typography.labelSmall, color = TextMutedGray)
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "${entry.daysAchieved} Days",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
-                    color = WarmGold,
+                    color = GlassGold,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("DATES", style = MaterialTheme.typography.labelSmall, color = TextSubtle)
+                Text("DATES", style = MaterialTheme.typography.labelSmall, color = TextMutedGray)
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "$startDateStr - $endDateStr",
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                    color = TextMuted,
+                    color = TextMutedGray,
                 )
             }
         }
@@ -354,13 +379,13 @@ fun HistoryCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(DarkSurfaceVariant)
+                    .background(LiquidCardSurfaceElevated)
                     .padding(12.dp)
             ) {
                 Text(
                     text = "Reflection: \"${entry.note}\"",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted,
+                    color = TextMutedGray,
                 )
             }
         }
