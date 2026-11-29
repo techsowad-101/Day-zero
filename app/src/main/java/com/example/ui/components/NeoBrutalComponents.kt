@@ -472,11 +472,11 @@ fun NeoBrutalSegmentedProgress(
 }
 
 @Composable
-fun RestartStreakDialog(
+fun BreakStreakDialog(
     streak: Streak,
     isMutating: Boolean,
     onDismiss: () -> Unit,
-    onConfirmRestart: (String?) -> Unit,
+    onConfirmBreak: (String?) -> Unit,
 ) {
     var note by remember { mutableStateOf("") }
 
@@ -497,7 +497,7 @@ fun RestartStreakDialog(
                     border = BorderStroke(2.dp, InkBlack),
                 ) {
                     Text(
-                        text = "RESTART STREAK",
+                        text = "BREAK STREAK",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
                         color = InkBlack,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -505,13 +505,13 @@ fun RestartStreakDialog(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "Reset \"${streak.title}\" back to Day 000?",
+                    text = "Break \"${streak.title}\"?",
                     style = MaterialTheme.typography.titleLarge,
                     color = InkBlack,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Your current progress will be saved to Streak History before resetting the timer.",
+                    text = "Your completed time will be saved in Streak History and this streak will restart from 0.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MutedInk,
                 )
@@ -533,7 +533,7 @@ fun RestartStreakDialog(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("restart_note_input"),
+                        .testTag("break_note_input"),
                 )
                 Spacer(modifier = Modifier.height(18.dp))
                 Row(
@@ -547,16 +547,16 @@ fun RestartStreakDialog(
                         enabled = !isMutating,
                         modifier = Modifier
                             .weight(1f)
-                            .testTag("cancel_restart_button"),
+                            .testTag("cancel_break_button"),
                     )
                     NeoBrutalButton(
-                        text = "RESTART",
-                        onClick = { onConfirmRestart(note) },
+                        text = "BREAK STREAK",
+                        onClick = { onConfirmBreak(note) },
                         containerColor = HotPink,
                         enabled = !isMutating,
                         modifier = Modifier
                             .weight(1f)
-                            .testTag("confirm_restart_button"),
+                            .testTag("confirm_break_button"),
                     )
                 }
             }

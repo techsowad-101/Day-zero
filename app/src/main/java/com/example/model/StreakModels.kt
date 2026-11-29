@@ -2,13 +2,13 @@ package com.example.model
 
 import androidx.annotation.Keep
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FitnessCenter
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.PhonelinkErase
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.ui.graphics.Color
@@ -19,6 +19,11 @@ import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.HotPink
 import com.example.ui.theme.LimeGreen
 import com.example.ui.theme.SoftPurple
+import java.time.Duration
+import java.time.Instant
+import java.time.Period
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 enum class StreakColor(
     val label: String,
@@ -41,7 +46,7 @@ enum class StreakIcon(
     val label: String,
     val vector: ImageVector,
 ) {
-    BOOK("Study", Icons.Outlined.MenuBook),
+    BOOK("Study", Icons.AutoMirrored.Outlined.MenuBook),
     NO_PHONE("Focus", Icons.Outlined.PhonelinkErase),
     FITNESS("Fitness", Icons.Outlined.FitnessCenter),
     STAR("Goals", Icons.Outlined.StarBorder),
@@ -99,7 +104,9 @@ data class StreakHistoryEntry(
     val streakIcon: StreakIcon get() = StreakIcon.fromKey(iconKey)
 }
 
-data class DurationBreakdown(
+data class PreciseDuration(
+    val years: Long,
+    val months: Long,
     val days: Long,
     val hours: Long,
     val minutes: Long,
@@ -107,21 +114,56 @@ data class DurationBreakdown(
     val totalMillis: Long,
 )
 
-fun computeDurationBreakdown(startedAtMillis: Long, nowMillis: Long): DurationBreakdown {
+fun calculatePreciseDuration(startedAtMillis: Long, nowMillis: Long): PreciseDuration {
     val elapsed = (nowMillis - startedAtMillis).coerceAtLeast(0L)
-    val totalSeconds = elapsed / 1000L
-    val days = totalSeconds / 86_400L
-    val hours = (totalSeconds % 86_400L) / 3_600L
-    val minutes = (totalSeconds % 3_600L) / 60L
-    val seconds = totalSeconds % 60L
-    return DurationBreakdown(
-        days = days,
+    if (elapsed == 0L) {
+        return PreciseDuration(0, 0, 0, 0, 0, 0, 0)
+    }
+
+    val zone = ZoneId.systemDefault()
+    val startInstant = Instant.ofEpochMilli(startedAtMillis)
+    val nowInstant = Instant.ofEpochMilli(nowMillis)
+    val startZdt = ZonedDateTime.ofInstant(startInstant, zone)
+    val nowZdt = ZonedDateTime.ofInstant(nowInstant, zone)
+
+    val period = Period.between(startZdt.toLocalDate(), nowZdt.toLocalDate())
+    var years = period.years.toLong()
+    var months = period.months.toLong()
+    var days = period.days.toLong()
+
+    var tempZdt = startZdt.plusYears(years).plusMonths(months).plusDays(days)
+    if (tempZdt.isAfter(nowZdt)) {
+        if (months > 0) {
+            months -= 1
+        } else if (years > 0) {
+            years -= 1
+            months = 11
+        }
+        tempZdt = startZdt.plusYears(years).plusMonths(months).plusDays(days)
+        val dPeriod = Period.between(tempZdt.toLocalDate(), nowZdt.toLocalDate())
+        days = dPeriod.days.toLong()
+        tempZdt = tempZdt.plusDays(days)
+    }
+
+    val duration = Duration.between(tempZdt, nowZdt)
+    val totalSeconds = maxOf(0L, duration.seconds)
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+
+    return PreciseDuration(
+        years = maxOf(0L, years),
+        months = maxOf(0L, months),
+        days = maxOf(0L, days),
         hours = hours,
         minutes = minutes,
         seconds = seconds,
         totalMillis = elapsed,
     )
 }
+
+fun computeDurationBreakdown(startedAtMillis: Long, nowMillis: Long): PreciseDuration =
+    calculatePreciseDuration(startedAtMillis, nowMillis)
 
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>

@@ -64,14 +64,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.model.Streak
 import com.example.model.UiState
-import com.example.model.computeDurationBreakdown
+import com.example.model.calculatePreciseDuration
 import com.example.ui.StreakViewModel
+import com.example.ui.components.BreakStreakDialog
 import com.example.ui.components.NeoBrutalButton
 import com.example.ui.components.NeoBrutalFolderCard
 import com.example.ui.components.NeoBrutalIconButton
 import com.example.ui.components.NeoBrutalSegmentedProgress
 import com.example.ui.components.NeoBrutalSurface
-import com.example.ui.components.RestartStreakDialog
 import com.example.ui.theme.BrightYellow
 import com.example.ui.theme.CardSurface
 import com.example.ui.theme.CreamBackground
@@ -99,7 +99,7 @@ fun HomeScreen(
 
     val showSeconds = (profileState as? UiState.Success)?.data?.showSeconds ?: true
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var showRestartDialog by remember { mutableStateOf(false) }
+    var showBreakDialog by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -126,14 +126,14 @@ fun HomeScreen(
         else allStreaks.filter { it.title.contains(q, ignoreCase = true) }
     }
 
-    if (showRestartDialog && activeStreak != null) {
-        RestartStreakDialog(
+    if (showBreakDialog && activeStreak != null) {
+        BreakStreakDialog(
             streak = activeStreak,
             isMutating = isMutating,
-            onDismiss = { showRestartDialog = false },
-            onConfirmRestart = { note ->
+            onDismiss = { showBreakDialog = false },
+            onConfirmBreak = { note ->
                 viewModel.restartStreak(activeStreak, note)
-                showRestartDialog = false
+                showBreakDialog = false
             },
         )
     }
@@ -218,7 +218,7 @@ fun HomeScreen(
                     )
                 }
 
-                // Inline Neo-Brutalist Search Bar (inspired by reference "# Paste link to save" bar)
+                // Inline Search Bar
                 item {
                     AnimatedVisibility(visible = isSearchVisible) {
                         NeoBrutalSurface(
@@ -273,7 +273,7 @@ fun HomeScreen(
                     }
                 }
 
-                // Large Streak Counter Card
+                // Large Stopwatch Counter Card (Years, Months, Days, Hours, Minutes, Seconds)
                 item {
                     when (val state = streaksState) {
                         is UiState.Loading -> {
@@ -281,7 +281,7 @@ fun HomeScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(190.dp),
+                                        .height(210.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     CircularProgressIndicator(color = InkBlack, strokeWidth = 3.dp)
@@ -320,7 +320,7 @@ fun HomeScreen(
                     }
                 }
 
-                // START NEW STREAK & RESTART STREAK Action Buttons
+                // START NEW & BREAK STREAK Action Buttons
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -336,14 +336,14 @@ fun HomeScreen(
                                 .testTag("start_new_streak_button"),
                         )
                         NeoBrutalButton(
-                            text = "RESTART",
+                            text = "BREAK STREAK",
                             leadingIcon = Icons.Outlined.Refresh,
                             containerColor = HotPink,
                             enabled = activeStreak != null && !isMutating,
-                            onClick = { showRestartDialog = true },
+                            onClick = { showBreakDialog = true },
                             modifier = Modifier
                                 .weight(1f)
-                                .testTag("restart_streak_button"),
+                                .testTag("break_streak_button"),
                         )
                     }
                 }
@@ -377,7 +377,7 @@ fun HomeScreen(
                     }
                 }
 
-                // 2-Column Grid of Colorful Folder-Tab Streak Cards
+                // 2-Column Grid of Folder-Tab Streak Cards
                 if (streaksState is UiState.Success && filteredStreaks.isEmpty()) {
                     item {
                         NeoBrutalSurface(backgroundColor = CardSurface) {
@@ -395,7 +395,7 @@ fun HomeScreen(
                                 )
                                 Text(
                                     text = if (searchQuery.isBlank()) {
-                                        "Tap START NEW above to launch your first streak counter."
+                                        "Tap START NEW above to launch your first stopwatch streak."
                                     } else {
                                         "Try another search term or clear your filter."
                                     },
@@ -449,11 +449,11 @@ private fun HeroStreakCounterCard(
     showSeconds: Boolean,
     onDeleteActive: () -> Unit,
 ) {
-    val breakdown = remember(streak?.startedAtMillis, nowMillis) {
-        if (streak != null) computeDurationBreakdown(streak.startedAtMillis, nowMillis)
-        else computeDurationBreakdown(nowMillis, nowMillis)
+    val duration = remember(streak?.startedAtMillis, nowMillis) {
+        if (streak != null) calculatePreciseDuration(streak.startedAtMillis, nowMillis)
+        else calculatePreciseDuration(nowMillis, nowMillis)
     }
-    val dayDigits = String.format("%03d", breakdown.days)
+    val dayDigits = String.format("%03d", duration.days)
     val accent = streak?.streakColor?.accent ?: BrightYellow
 
     NeoBrutalSurface(
@@ -466,7 +466,7 @@ private fun HeroStreakCounterCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -538,41 +538,60 @@ private fun HeroStreakCounterCard(
                 }
             }
 
-            // 4-Unit Breakdown: Days / Hours / Minutes / Seconds
+            // Row 1: Years, Months, Days
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 CounterUnitTile(
-                    value = String.format("%02d", breakdown.days),
-                    label = "Days",
+                    value = String.format("%02d", duration.years),
+                    label = "YEARS",
+                    bgColor = BrightYellow.copy(alpha = 0.3f),
+                    modifier = Modifier.weight(1f),
+                )
+                CounterUnitTile(
+                    value = String.format("%02d", duration.months),
+                    label = "MONTHS",
                     bgColor = ElectricBlue.copy(alpha = 0.25f),
                     modifier = Modifier.weight(1f),
                 )
                 CounterUnitTile(
-                    value = String.format("%02d", breakdown.hours),
-                    label = "Hours",
+                    value = String.format("%02d", duration.days),
+                    label = "DAYS",
+                    bgColor = LimeGreen.copy(alpha = 0.28f),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            // Row 2: Hours, Minutes, Seconds
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CounterUnitTile(
+                    value = String.format("%02d", duration.hours),
+                    label = "HOURS",
                     bgColor = HotPink.copy(alpha = 0.22f),
                     modifier = Modifier.weight(1f),
                 )
                 CounterUnitTile(
-                    value = String.format("%02d", breakdown.minutes),
-                    label = "Minutes",
-                    bgColor = LimeGreen.copy(alpha = 0.28f),
+                    value = String.format("%02d", duration.minutes),
+                    label = "MINUTES",
+                    bgColor = SoftPurple.copy(alpha = 0.24f),
                     modifier = Modifier.weight(1f),
                 )
                 if (showSeconds) {
                     CounterUnitTile(
-                        value = String.format("%02d", breakdown.seconds),
-                        label = "Seconds",
-                        bgColor = SoftPurple.copy(alpha = 0.24f),
+                        value = String.format("%02d", duration.seconds),
+                        label = "SECONDS",
+                        bgColor = BrightYellow.copy(alpha = 0.4f),
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
 
             NeoBrutalSegmentedProgress(
-                currentDays = breakdown.days,
+                currentDays = duration.days + (duration.months * 30L) + (duration.years * 365L),
                 milestoneDays = streak?.milestoneDays ?: 30L,
             )
         }
@@ -588,24 +607,27 @@ private fun CounterUnitTile(
 ) {
     Column(
         modifier = modifier
-            .background(bgColor, RoundedCornerShape(14.dp))
-            .border(2.dp, InkBlack, RoundedCornerShape(14.dp))
-            .padding(vertical = 12.dp, horizontal = 4.dp),
+            .background(bgColor, RoundedCornerShape(12.dp))
+            .border(2.dp, InkBlack, RoundedCornerShape(12.dp))
+            .padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = value,
             style = MaterialTheme.typography.headlineLarge.copy(
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 26.sp,
+                fontSize = 22.sp,
             ),
             color = InkBlack,
             maxLines = 1,
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(1.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 10.sp,
+                fontWeight = FontWeight.ExtraBold,
+            ),
             color = MutedInk,
             maxLines = 1,
         )

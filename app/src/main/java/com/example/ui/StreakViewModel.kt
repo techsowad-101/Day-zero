@@ -110,6 +110,7 @@ class StreakViewModel(
         color: StreakColor,
         icon: StreakIcon,
         milestoneDays: Long,
+        startedAtMillis: Long,
         onSuccess: () -> Unit,
     ) {
         val current = (streaksState.value as? UiState.Success)?.data.orEmpty()
@@ -121,6 +122,7 @@ class StreakViewModel(
                 color = color,
                 icon = icon,
                 milestoneDays = milestoneDays,
+                startedAtMillis = startedAtMillis,
                 currentStreaks = current,
                 makeFeatured = true,
             )

@@ -98,6 +98,7 @@ class StreakRepository(private val database: AppDatabase) {
         color: StreakColor,
         icon: StreakIcon,
         milestoneDays: Long,
+        startedAtMillis: Long,
         currentStreaks: List<Streak>,
         makeFeatured: Boolean = true,
     ): Result<Unit> {
@@ -106,7 +107,6 @@ class StreakRepository(private val database: AppDatabase) {
             require(cleanTitle.length in 1..50) { "Streak name must be 1 to 50 characters." }
             require(milestoneDays in 1L..3650L) { "Milestone days must be between 1 and 3650." }
 
-            val now = System.currentTimeMillis()
             if (makeFeatured) {
                 currentStreaks.filter { it.featured }.forEach { prev ->
                     val updatedPrev = StreakEntity(
@@ -130,7 +130,7 @@ class StreakRepository(private val database: AppDatabase) {
                 title = cleanTitle,
                 colorKey = color.name,
                 iconKey = icon.name,
-                startedAtMillis = now,
+                startedAtMillis = startedAtMillis,
                 milestoneDays = milestoneDays,
                 bestDurationMillis = 0L,
                 restartCount = 0L,

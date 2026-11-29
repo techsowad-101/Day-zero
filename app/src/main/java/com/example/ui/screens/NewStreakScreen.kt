@@ -83,6 +83,15 @@ fun NewStreakScreen(
 
     val milestoneOptions = listOf(7L, 14L, 21L, 30L, 60L, 100L)
     val nowMillis = remember { System.currentTimeMillis() }
+    var selectedStartedAt by remember { mutableLongStateOf(nowMillis) }
+
+    val startOptions = listOf(
+        "Right Now" to nowMillis,
+        "Yesterday" to (nowMillis - 24 * 3600 * 1000L),
+        "3 Days Ago" to (nowMillis - 3 * 24 * 3600 * 1000L),
+        "1 Week Ago" to (nowMillis - 7 * 24 * 3600 * 1000L),
+        "1 Month Ago" to (nowMillis - 30L * 24 * 3600 * 1000L),
+    )
 
     Scaffold(
         containerColor = CreamBackground,
@@ -136,7 +145,7 @@ fun NewStreakScreen(
                                 title = title.ifBlank { "My New Streak" },
                                 colorKey = selectedColor.name,
                                 iconKey = selectedIcon.name,
-                                startedAtMillis = nowMillis,
+                                startedAtMillis = selectedStartedAt,
                                 milestoneDays = selectedMilestone,
                                 featured = true,
                             ),
@@ -280,6 +289,44 @@ fun NewStreakScreen(
                     }
                 }
 
+                // Starting Point Selector (Old Start Date)
+                NeoBrutalSurface(backgroundColor = CardSurface) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = "STARTING POINT (OLD START DATE)",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = InkBlack,
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            startOptions.forEach { (label, millis) ->
+                                val selected = millis == selectedStartedAt
+                                Box(
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (selected) BrightYellow else CreamBackground)
+                                        .border(2.dp, InkBlack, RoundedCornerShape(10.dp))
+                                        .clickable { selectedStartedAt = millis }
+                                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                                        .testTag("start_option_${label.lowercase().replace(" ", "_")}"),
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                        color = InkBlack,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Milestone Goal Selector
                 NeoBrutalSurface(backgroundColor = CardSurface) {
                     Column(
@@ -333,6 +380,7 @@ fun NewStreakScreen(
                                 color = selectedColor,
                                 icon = selectedIcon,
                                 milestoneDays = selectedMilestone,
+                                startedAtMillis = selectedStartedAt,
                                 onSuccess = onBack,
                             )
                         }
