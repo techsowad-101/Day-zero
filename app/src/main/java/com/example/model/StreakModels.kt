@@ -19,10 +19,6 @@ import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.HotPink
 import com.example.ui.theme.LimeGreen
 import com.example.ui.theme.SoftPurple
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
-import com.google.firebase.firestore.IgnoreExtraProperties
-import com.google.firebase.firestore.ServerTimestamp
 
 enum class StreakColor(
     val label: String,
@@ -61,21 +57,17 @@ enum class StreakIcon(
 }
 
 @Keep
-@IgnoreExtraProperties
 data class UserProfile(
-    val userId: String = "",
+    val userId: String = "local_user",
     val seededDefaults: Boolean = false,
     val showSeconds: Boolean = true,
     val defaultMilestoneDays: Long = 30L,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null,
 )
 
 @Keep
-@IgnoreExtraProperties
 data class Streak(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    val id: String = "",
+    val userId: String = "local_user",
     val title: String = "",
     val colorKey: String = StreakColor.BLUE.name,
     val iconKey: String = StreakIcon.STAR.name,
@@ -84,18 +76,15 @@ data class Streak(
     val bestDurationMillis: Long = 0L,
     val restartCount: Long = 0L,
     val featured: Boolean = false,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null,
 ) {
     val streakColor: StreakColor get() = StreakColor.fromKey(colorKey)
     val streakIcon: StreakIcon get() = StreakIcon.fromKey(iconKey)
 }
 
 @Keep
-@IgnoreExtraProperties
 data class StreakHistoryEntry(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    val id: String = "",
+    val userId: String = "local_user",
     val streakId: String = "",
     val streakTitle: String = "",
     val colorKey: String = StreakColor.BLUE.name,
@@ -105,7 +94,6 @@ data class StreakHistoryEntry(
     val startedAtMillis: Long = 0L,
     val endedAtMillis: Long = 0L,
     val note: String? = null,
-    @ServerTimestamp val createdAt: Timestamp? = null,
 ) {
     val streakColor: StreakColor get() = StreakColor.fromKey(colorKey)
     val streakIcon: StreakIcon get() = StreakIcon.fromKey(iconKey)

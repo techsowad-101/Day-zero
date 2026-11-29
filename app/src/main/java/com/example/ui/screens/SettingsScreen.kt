@@ -16,16 +16,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,20 +32,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.auth.signOutUser
 import com.example.model.UiState
 import com.example.ui.StreakViewModel
 import com.example.ui.components.NeoBrutalButton
@@ -57,13 +49,9 @@ import com.example.ui.components.NeoBrutalSurface
 import com.example.ui.theme.BrightYellow
 import com.example.ui.theme.CardSurface
 import com.example.ui.theme.CreamBackground
-import com.example.ui.theme.ElectricBlue
-import com.example.ui.theme.HotPink
 import com.example.ui.theme.InkBlack
 import com.example.ui.theme.LimeGreen
 import com.example.ui.theme.MutedInk
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -71,16 +59,11 @@ fun SettingsScreen(
     viewModel: StreakViewModel,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
-
     val profileState by viewModel.profileState.collectAsStateWithLifecycle()
     val isMutating by viewModel.isMutating.collectAsStateWithLifecycle()
     val profile = (profileState as? UiState.Success)?.data
     val showSeconds = profile?.showSeconds ?: true
     val defaultMilestone = profile?.defaultMilestoneDays ?: 30L
-    val currentUser = Firebase.auth.currentUser
     val milestoneOptions = listOf(7L, 21L, 30L, 60L, 100L)
 
     Scaffold(
@@ -119,65 +102,6 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
                         color = InkBlack,
                     )
-                }
-
-                // Account Card
-                NeoBrutalSurface(backgroundColor = CardSurface) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
-                    ) {
-                        Text(
-                            text = "ACCOUNT",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = MutedInk,
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            val initial = (currentUser?.displayName?.firstOrNull()
-                                ?: currentUser?.email?.firstOrNull()
-                                ?: 'S').uppercaseChar()
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .background(ElectricBlue, CircleShape)
-                                    .border(2.5.dp, InkBlack, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = initial.toString(),
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                    color = InkBlack,
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = currentUser?.displayName ?: "StreakUp Member",
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                                    color = InkBlack,
-                                )
-                                Text(
-                                    text = currentUser?.email ?: "Signed in with Google",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MutedInk,
-                                )
-                            }
-                        }
-
-                        NeoBrutalButton(
-                            text = stringResource(R.string.btn_sign_out).uppercase(),
-                            leadingIcon = Icons.AutoMirrored.Outlined.Logout,
-                            containerColor = HotPink,
-                            onClick = {
-                                signOutUser(credentialManager = credentialManager, scope = scope)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("sign_out_button"),
-                        )
-                    }
                 }
 
                 // Timer & Display Preferences

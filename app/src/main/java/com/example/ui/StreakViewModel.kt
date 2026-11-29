@@ -10,8 +10,6 @@ import com.example.model.StreakHistoryEntry
 import com.example.model.StreakIcon
 import com.example.model.UiState
 import com.example.model.UserProfile
-import com.google.firebase.firestore.FirebaseFirestoreException
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,13 +27,8 @@ class StreakViewModel(
     val profileState: StateFlow<UiState<UserProfile?>> = repository.observeUserProfile(currentUserId)
         .map<UserProfile?, UiState<UserProfile?>> { UiState.Success(it) }
         .catch { error ->
-            val firestoreError = generateSequence(error) { it.cause }
-                .filterIsInstance<FirebaseFirestoreException>()
-                .firstOrNull()
-            if (firestoreError == null && error is CancellationException) throw error
-            val rootError = firestoreError ?: error
-            Log.w(TAG, "Error observing profile", rootError)
-            emit(UiState.Error(rootError.message ?: "Failed to load profile"))
+            Log.w(TAG, "Error observing profile", error)
+            emit(UiState.Error(error.localizedMessage ?: "Failed to load profile"))
         }
         .stateIn(
             scope = viewModelScope,
@@ -46,13 +39,8 @@ class StreakViewModel(
     val streaksState: StateFlow<UiState<List<Streak>>> = repository.observeStreaks(currentUserId)
         .map<List<Streak>, UiState<List<Streak>>> { UiState.Success(it) }
         .catch { error ->
-            val firestoreError = generateSequence(error) { it.cause }
-                .filterIsInstance<FirebaseFirestoreException>()
-                .firstOrNull()
-            if (firestoreError == null && error is CancellationException) throw error
-            val rootError = firestoreError ?: error
-            Log.w(TAG, "Error observing streaks", rootError)
-            emit(UiState.Error(rootError.message ?: "Failed to load streaks"))
+            Log.w(TAG, "Error observing streaks", error)
+            emit(UiState.Error(error.localizedMessage ?: "Failed to load streaks"))
         }
         .stateIn(
             scope = viewModelScope,
@@ -63,13 +51,8 @@ class StreakViewModel(
     val historyState: StateFlow<UiState<List<StreakHistoryEntry>>> = repository.observeHistory(currentUserId)
         .map<List<StreakHistoryEntry>, UiState<List<StreakHistoryEntry>>> { UiState.Success(it) }
         .catch { error ->
-            val firestoreError = generateSequence(error) { it.cause }
-                .filterIsInstance<FirebaseFirestoreException>()
-                .firstOrNull()
-            if (firestoreError == null && error is CancellationException) throw error
-            val rootError = firestoreError ?: error
-            Log.w(TAG, "Error observing history", rootError)
-            emit(UiState.Error(rootError.message ?: "Failed to load history"))
+            Log.w(TAG, "Error observing history", error)
+            emit(UiState.Error(error.localizedMessage ?: "Failed to load history"))
         }
         .stateIn(
             scope = viewModelScope,

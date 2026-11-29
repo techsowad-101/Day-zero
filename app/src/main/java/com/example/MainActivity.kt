@@ -8,15 +8,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -24,19 +15,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.auth.attemptAutoSignIn
 import com.example.data.StreakRepository
 import com.example.ui.StreakViewModel
-import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.NewStreakScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.StreakUpTheme
-import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
-import com.google.firebase.firestore.FirebaseFirestore
 
 const val ROUTE_HOME = "home"
 const val ROUTE_NEW_STREAK = "new_streak"
@@ -52,50 +37,15 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             StreakUpTheme {
-                StreakUpRoot()
+                StreakUpApp()
             }
         }
     }
 }
 
 @Composable
-fun StreakUpRoot() {
-    val context = LocalContext.current
-    val credentialManager = remember(context) { CredentialManager.create(context) }
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
-        }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
-    }
-
-    LaunchedEffect(Unit) {
-        attemptAutoSignIn(
-            context = context,
-            credentialManager = credentialManager,
-            onAuthSuccess = { currentUser = Firebase.auth.currentUser },
-            onUnauthenticated = {},
-            scope = this,
-        )
-    }
-
-    val user = currentUser
-    if (user == null) {
-        AuthScreen(
-            onAuthSuccess = { currentUser = Firebase.auth.currentUser }
-        )
-    } else {
-        key(user.uid) {
-            AuthenticatedApp(currentUserId = user.uid)
-        }
-    }
-}
-
-@Composable
-private fun AuthenticatedApp(currentUserId: String) {
+fun StreakUpApp() {
+    val currentUserId = "local_user"
     val streakViewModel: StreakViewModel = viewModel(
         key = currentUserId,
         factory = viewModelFactory {
@@ -103,10 +53,8 @@ private fun AuthenticatedApp(currentUserId: String) {
                 val app = checkNotNull(this[APPLICATION_KEY] as? Application) {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(databaseId)
                 StreakViewModel(
-                    repository = StreakRepository(db),
+                    repository = StreakRepository(app),
                     currentUserId = currentUserId,
                 )
             }
