@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences and onboarding state for StreakUp.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this profile."
+        },
+        "seededDefaults": {
+          "type": "boolean",
+          "description": "Whether initial starter streaks have been created."
+        },
+        "showSeconds": {
+          "type": "boolean",
+          "description": "Whether the live streak counter displays seconds."
+        },
+        "defaultMilestoneDays": {
+          "type": "integer",
+          "description": "Default target milestone in days for new streaks."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "seededDefaults",
+        "showSeconds",
+        "defaultMilestoneDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Streak": {
+      "title": "Streak",
+      "description": "An active habit or focus streak tracked by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this streak."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display name of the streak."
+        },
+        "colorKey": {
+          "type": "string",
+          "enum": ["BLUE", "PINK", "GREEN", "YELLOW", "PURPLE", "ORANGE"],
+          "description": "Accent color key for the Neo-Brutalism card."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["BOOK", "NO_PHONE", "FITNESS", "STAR", "BOLT", "HEART", "CODE", "PALETTE"],
+          "description": "Icon identifier for the streak."
+        },
+        "startedAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the current streak run started."
+        },
+        "milestoneDays": {
+          "type": "integer",
+          "description": "Milestone goal in days."
+        },
+        "bestDurationMillis": {
+          "type": "integer",
+          "description": "Longest completed duration in milliseconds."
+        },
+        "restartCount": {
+          "type": "integer",
+          "description": "Number of times this streak has been restarted."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether this streak is featured in the Home hero counter."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "colorKey",
+        "iconKey",
+        "startedAtMillis",
+        "milestoneDays",
+        "bestDurationMillis",
+        "restartCount",
+        "featured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StreakHistoryEntry": {
+      "title": "StreakHistoryEntry",
+      "description": "Immutable log entry recorded when a streak is restarted.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this history entry."
+        },
+        "streakId": {
+          "type": "string",
+          "description": "ID of the parent streak."
+        },
+        "streakTitle": {
+          "type": "string",
+          "description": "Title of the streak at the time of restart."
+        },
+        "colorKey": {
+          "type": "string",
+          "enum": ["BLUE", "PINK", "GREEN", "YELLOW", "PURPLE", "ORANGE"],
+          "description": "Accent color key of the streak."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["BOOK", "NO_PHONE", "FITNESS", "STAR", "BOLT", "HEART", "CODE", "PALETTE"],
+          "description": "Icon identifier of the streak."
+        },
+        "durationMillis": {
+          "type": "integer",
+          "description": "Elapsed duration in milliseconds before restart."
+        },
+        "daysAchieved": {
+          "type": "integer",
+          "description": "Whole days achieved before restart."
+        },
+        "startedAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the logged run began."
+        },
+        "endedAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the logged run ended."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional reflection note on restart."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "streakId",
+        "streakTitle",
+        "colorKey",
+        "iconKey",
+        "durationMillis",
+        "daysAchieved",
+        "startedAtMillis",
+        "endedAtMillis",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile preferences and default-seeding state."
+    },
+    "/users/{userId}/streaks/{streakId}": {
+      "schema": { "$ref": "#/entities/Streak" },
+      "description": "User-owned habit and focus streaks."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/StreakHistoryEntry" },
+      "description": "User-owned immutable streak restart history entries."
+    }
+  }
+}

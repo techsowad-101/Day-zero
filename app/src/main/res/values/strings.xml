@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">StreakUp</string>
+    <string name="home_headline">Your journey\nstarts now.</string>
+    <string name="my_streaks_title">My Streaks</string>
+    <string name="btn_start_new_streak">START NEW STREAK</string>
+    <string name="btn_restart_streak">RESTART STREAK</string>
+    <string name="btn_sign_in_google">Sign in with Google</string>
+    <string name="btn_sign_out">Sign Out</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_history">History</string>
+    <string name="cd_search">Search streaks</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="search_placeholder">Search streaks…</string>
+    <string name="new_streak_title">New Streak</string>
+    <string name="history_title">History</string>
+    <string name="settings_title">Settings</string>
+</resources>

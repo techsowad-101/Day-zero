@@ -1,0 +1,6 @@
+{
+  "name": "StreakUp",
+  "description": "A Neo-Brutalism streak and habit tracker with live timers, colorful habit cards, history, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

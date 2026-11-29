@@ -1,0 +1,172 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidColorKey(value) {
+      return value is string && value in ['BLUE', 'PINK', 'GREEN', 'YELLOW', 'PURPLE', 'ORANGE'];
+    }
+
+    function isValidIconKey(value) {
+      return value is string && value in ['BOOK', 'NO_PHONE', 'FITNESS', 'STAR', 'BOLT', 'HEART', 'CODE', 'PALETTE'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.seededDefaults is bool &&
+             data.showSeconds is bool &&
+             data.defaultMilestoneDays is int &&
+             data.defaultMilestoneDays >= 1 &&
+             data.defaultMilestoneDays <= 3650 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidStreak(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 50 &&
+             isValidColorKey(data.colorKey) &&
+             isValidIconKey(data.iconKey) &&
+             data.startedAtMillis is int &&
+             data.startedAtMillis > 0 &&
+             data.milestoneDays is int &&
+             data.milestoneDays >= 1 &&
+             data.milestoneDays <= 3650 &&
+             data.bestDurationMillis is int &&
+             data.bestDurationMillis >= 0 &&
+             data.restartCount is int &&
+             data.restartCount >= 0 &&
+             data.featured is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidHistoryEntry(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.streakId is string &&
+             data.streakId.size() >= 1 &&
+             data.streakId.size() <= 128 &&
+             data.streakTitle is string &&
+             data.streakTitle.size() >= 1 &&
+             data.streakTitle.size() <= 50 &&
+             isValidColorKey(data.colorKey) &&
+             isValidIconKey(data.iconKey) &&
+             data.durationMillis is int &&
+             data.durationMillis >= 0 &&
+             data.daysAchieved is int &&
+             data.daysAchieved >= 0 &&
+             data.startedAtMillis is int &&
+             data.startedAtMillis > 0 &&
+             data.endedAtMillis is int &&
+             data.endedAtMillis >= data.startedAtMillis &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 200)) &&
+             data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'seededDefaults', 'showSeconds', 'defaultMilestoneDays', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'seededDefaults', 'showSeconds', 'defaultMilestoneDays', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['seededDefaults', 'showSeconds', 'defaultMilestoneDays', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /streaks/{streakId} {
+        allow get: if isOwner(userId) && isValidId(streakId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(streakId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'colorKey', 'iconKey', 'startedAtMillis', 'milestoneDays', 'bestDurationMillis', 'restartCount', 'featured', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'colorKey', 'iconKey', 'startedAtMillis', 'milestoneDays', 'bestDurationMillis', 'restartCount', 'featured', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidStreak(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(streakId) &&
+                         isValidStreak(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['startedAtMillis', 'bestDurationMillis', 'restartCount', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['featured', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'colorKey', 'iconKey', 'milestoneDays', 'featured', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(streakId);
+      }
+
+      match /history/{historyId} {
+        allow get: if isOwner(userId) && isValidId(historyId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(historyId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'streakId', 'streakTitle', 'colorKey', 'iconKey', 'durationMillis', 'daysAchieved', 'startedAtMillis', 'endedAtMillis', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'streakId', 'streakTitle', 'colorKey', 'iconKey', 'durationMillis', 'daysAchieved', 'startedAtMillis', 'endedAtMillis', 'note', 'createdAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         isValidHistoryEntry(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(historyId);
+      }
+    }
+  }
+}
