@@ -13,12 +13,12 @@ import androidx.compose.material.icons.outlined.PhonelinkErase
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.ui.theme.BrightYellow
-import com.example.ui.theme.CoralOrange
-import com.example.ui.theme.ElectricBlue
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.LimeGreen
-import com.example.ui.theme.SoftPurple
+import com.example.ui.theme.ElectricPurple
+import com.example.ui.theme.NeonCyan
+import com.example.ui.theme.NeonGreen
+import com.example.ui.theme.NeonPink
+import com.example.ui.theme.VibrantBlue
+import com.example.ui.theme.WarmGold
 import java.time.Duration
 import java.time.Instant
 import java.time.Period
@@ -29,12 +29,12 @@ enum class StreakColor(
     val label: String,
     val accent: Color,
 ) {
-    BLUE("Blue", ElectricBlue),
-    PINK("Pink", HotPink),
-    GREEN("Green", LimeGreen),
-    YELLOW("Yellow", BrightYellow),
-    PURPLE("Purple", SoftPurple),
-    ORANGE("Orange", CoralOrange);
+    CYAN("Cyan", NeonCyan),
+    GREEN("Green", NeonGreen),
+    PURPLE("Purple", ElectricPurple),
+    BLUE("Blue", VibrantBlue),
+    GOLD("Gold", WarmGold),
+    PINK("Pink", NeonPink);
 
     companion object {
         fun fromKey(raw: String?): StreakColor =
@@ -165,8 +165,29 @@ fun calculatePreciseDuration(startedAtMillis: Long, nowMillis: Long): PreciseDur
 fun computeDurationBreakdown(startedAtMillis: Long, nowMillis: Long): PreciseDuration =
     calculatePreciseDuration(startedAtMillis, nowMillis)
 
+data class RankInfo(
+    val title: String,
+    val requiredDays: Long,
+    val description: String,
+    val emoji: String,
+)
+
+val RANK_TIERS = listOf(
+    RankInfo("Beginner", 1L, "Completed 1 day of your streak", "🌱"),
+    RankInfo("Novice", 3L, "Maintained discipline for 3 days", "⚡"),
+    RankInfo("Intermediate", 7L, "A full week of unbreakable focus", "🛡️"),
+    RankInfo("Advanced", 30L, "Conquered a full month of dedication", "🔥"),
+    RankInfo("Expert", 90L, "3 months of elite consistency", "💎"),
+    RankInfo("Legend", 365L, "A full year of absolute mastery", "👑"),
+)
+
+fun calculateUserRank(maxDaysAchieved: Long): RankInfo {
+    return RANK_TIERS.lastOrNull { maxDaysAchieved >= it.requiredDays } ?: RANK_TIERS.first()
+}
+
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
     data class Success<T>(val data: T) : UiState<T>
     data class Error(val message: String) : UiState<Nothing>
 }
+

@@ -19,14 +19,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -43,27 +47,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.R
-import com.example.model.Streak
 import com.example.model.StreakColor
 import com.example.model.StreakIcon
-import com.example.model.UiState
 import com.example.ui.StreakViewModel
-import com.example.ui.components.NeoBrutalButton
-import com.example.ui.components.NeoBrutalFolderCard
-import com.example.ui.components.NeoBrutalIconButton
-import com.example.ui.components.NeoBrutalSurface
-import com.example.ui.theme.BrightYellow
-import com.example.ui.theme.CardSurface
-import com.example.ui.theme.CreamBackground
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.InkBlack
-import com.example.ui.theme.LimeGreen
-import com.example.ui.theme.MutedInk
+import com.example.ui.theme.AlertRed
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.DarkCardBorder
+import com.example.ui.theme.DarkSurface
+import com.example.ui.theme.DarkSurfaceVariant
+import com.example.ui.theme.NeonCyan
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.TextMuted
+import com.example.ui.theme.TextSubtle
+import com.example.ui.theme.WarmGold
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -71,17 +70,13 @@ fun NewStreakScreen(
     viewModel: StreakViewModel,
     onBack: () -> Unit,
 ) {
-    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
     val isMutating by viewModel.isMutating.collectAsStateWithLifecycle()
-    val defaultMilestone = (profileState as? UiState.Success)?.data?.defaultMilestoneDays ?: 30L
 
     var title by remember { mutableStateOf("") }
     var selectedColor by remember { mutableStateOf(StreakColor.BLUE) }
     var selectedIcon by remember { mutableStateOf(StreakIcon.STAR) }
-    var selectedMilestone by remember(defaultMilestone) { mutableLongStateOf(defaultMilestone) }
     var validationError by remember { mutableStateOf<String?>(null) }
 
-    val milestoneOptions = listOf(7L, 14L, 21L, 30L, 60L, 100L)
     val nowMillis = remember { System.currentTimeMillis() }
     var selectedStartedAt by remember { mutableLongStateOf(nowMillis) }
 
@@ -93,78 +88,68 @@ fun NewStreakScreen(
         "1 Month Ago" to (nowMillis - 30L * 24 * 3600 * 1000L),
     )
 
+    val milestoneDays = 30L
+
     Scaffold(
-        containerColor = CreamBackground,
+        containerColor = DarkBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .statusBarsPadding()
                 .navigationBarsPadding(),
-            contentAlignment = Alignment.TopCenter,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(
+            // Top Bar
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(DarkSurface)
+                        .border(1.dp, DarkCardBorder, RoundedCornerShape(12.dp))
+                        .testTag("new_streak_back_button"),
+                ) {
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back", tint = PureWhite, modifier = Modifier.size(20.dp))
+                }
+                Text(
+                    text = "NEW STREAK",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
+                    color = PureWhite,
+                )
+            }
+
+            LazyColumn(
                 modifier = Modifier
                     .widthIn(max = 600.dp)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                    .fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    NeoBrutalIconButton(
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = stringResource(R.string.cd_back),
-                        onClick = onBack,
-                        modifier = Modifier.testTag("new_streak_back_button"),
-                    )
-                    Text(
-                        text = stringResource(R.string.new_streak_title),
-                        style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
-                        color = InkBlack,
-                    )
-                }
-
-                // Live Preview Card
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "CARD PREVIEW",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                        color = MutedInk,
-                    )
-                    Box(modifier = Modifier.widthIn(max = 220.dp)) {
-                        NeoBrutalFolderCard(
-                            streak = Streak(
-                                id = "preview",
-                                title = title.ifBlank { "My New Streak" },
-                                colorKey = selectedColor.name,
-                                iconKey = selectedIcon.name,
-                                startedAtMillis = selectedStartedAt,
-                                milestoneDays = selectedMilestone,
-                                featured = true,
-                            ),
-                            nowMillis = nowMillis,
-                            onClick = {},
-                        )
-                    }
-                }
-
-                // Streak Name Input
-                NeoBrutalSurface(backgroundColor = CardSurface) {
+                item {
+                    // Streak Name Input
                     Column(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(DarkSurface)
+                            .border(1.dp, DarkCardBorder, RoundedCornerShape(20.dp))
+                            .padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = "STREAK NAME",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = InkBlack,
+                            text = "STREAK TITLE",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = TextSubtle,
                         )
                         OutlinedTextField(
                             value = title,
@@ -174,16 +159,16 @@ fun NewStreakScreen(
                                     validationError = null
                                 }
                             },
-                            placeholder = { Text("e.g., Deep Work, Morning Run") },
+                            placeholder = { Text("e.g., Daily Discipline, No Sugar", color = TextMuted) },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = InkBlack,
-                                unfocusedBorderColor = InkBlack,
-                                focusedContainerColor = CreamBackground,
-                                unfocusedContainerColor = CreamBackground,
-                                focusedTextColor = InkBlack,
-                                unfocusedTextColor = InkBlack,
+                                focusedBorderColor = NeonCyan,
+                                unfocusedBorderColor = DarkCardBorder,
+                                focusedContainerColor = DarkSurfaceVariant,
+                                unfocusedContainerColor = DarkSurfaceVariant,
+                                focusedTextColor = PureWhite,
+                                unfocusedTextColor = PureWhite,
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -193,22 +178,27 @@ fun NewStreakScreen(
                             Text(
                                 text = validationError!!,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = HotPink,
+                                color = AlertRed,
                             )
                         }
                     }
                 }
 
-                // Color Theme Picker
-                NeoBrutalSurface(backgroundColor = CardSurface) {
+                item {
+                    // Color Theme Picker
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(DarkSurface)
+                            .border(1.dp, DarkCardBorder, RoundedCornerShape(20.dp))
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Text(
-                            text = "CARD COLOR",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = InkBlack,
+                            text = "ACCENT COLOR",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = TextSubtle,
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -220,12 +210,12 @@ fun NewStreakScreen(
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
                                         .size(48.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(RoundedCornerShape(14.dp))
                                         .background(color.accent)
                                         .border(
-                                            width = if (selected) 3.5.dp else 2.dp,
-                                            color = InkBlack,
-                                            shape = RoundedCornerShape(12.dp),
+                                            width = if (selected) 3.dp else 1.dp,
+                                            color = if (selected) PureWhite else DarkCardBorder,
+                                            shape = RoundedCornerShape(14.dp),
                                         )
                                         .clickable { selectedColor = color }
                                         .testTag("color_option_${color.name}"),
@@ -235,7 +225,7 @@ fun NewStreakScreen(
                                         Icon(
                                             imageVector = Icons.Outlined.Check,
                                             contentDescription = "${color.label} selected",
-                                            tint = InkBlack,
+                                            tint = DarkBackground,
                                             modifier = Modifier.size(22.dp),
                                         )
                                     }
@@ -245,16 +235,21 @@ fun NewStreakScreen(
                     }
                 }
 
-                // Custom Icon Picker
-                NeoBrutalSurface(backgroundColor = CardSurface) {
+                item {
+                    // Custom Icon Picker
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(DarkSurface)
+                            .border(1.dp, DarkCardBorder, RoundedCornerShape(20.dp))
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Text(
-                            text = "CUSTOM ICON",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = InkBlack,
+                            text = "STREAK ICON",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = TextSubtle,
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -266,12 +261,12 @@ fun NewStreakScreen(
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
                                         .size(52.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (selected) selectedColor.accent else CreamBackground)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(if (selected) DarkSurfaceVariant else DarkBackground)
                                         .border(
-                                            width = if (selected) 3.dp else 2.dp,
-                                            color = InkBlack,
-                                            shape = RoundedCornerShape(12.dp),
+                                            width = if (selected) 2.dp else 1.dp,
+                                            color = if (selected) NeonCyan else DarkCardBorder,
+                                            shape = RoundedCornerShape(14.dp),
                                         )
                                         .clickable { selectedIcon = icon }
                                         .testTag("icon_option_${icon.name}"),
@@ -280,7 +275,7 @@ fun NewStreakScreen(
                                     Icon(
                                         imageVector = icon.vector,
                                         contentDescription = icon.label,
-                                        tint = InkBlack,
+                                        tint = if (selected) NeonCyan else PureWhite,
                                         modifier = Modifier.size(24.dp),
                                     )
                                 }
@@ -289,16 +284,21 @@ fun NewStreakScreen(
                     }
                 }
 
-                // Starting Point Selector (Old Start Date)
-                NeoBrutalSurface(backgroundColor = CardSurface) {
+                item {
+                    // Starting Point (Old Start Date)
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(DarkSurface)
+                            .border(1.dp, DarkCardBorder, RoundedCornerShape(20.dp))
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Text(
-                            text = "STARTING POINT (OLD START DATE)",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = InkBlack,
+                            text = "STARTING POINT",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = TextSubtle,
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -309,17 +309,21 @@ fun NewStreakScreen(
                                 Box(
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(if (selected) BrightYellow else CreamBackground)
-                                        .border(2.dp, InkBlack, RoundedCornerShape(10.dp))
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (selected) NeonCyan else DarkSurfaceVariant)
+                                        .border(
+                                            width = 1.dp,
+                                            color = if (selected) NeonCyan else DarkCardBorder,
+                                            shape = RoundedCornerShape(12.dp)
+                                        )
                                         .clickable { selectedStartedAt = millis }
-                                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                                        .padding(horizontal = 14.dp, vertical = 10.dp)
                                         .testTag("start_option_${label.lowercase().replace(" ", "_")}"),
                                 ) {
                                     Text(
                                         text = label,
-                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                                        color = InkBlack,
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = if (selected) DarkBackground else PureWhite,
                                     )
                                 }
                             }
@@ -327,70 +331,40 @@ fun NewStreakScreen(
                     }
                 }
 
-                // Milestone Goal Selector
-                NeoBrutalSurface(backgroundColor = CardSurface) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                item {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            val trimmed = title.trim()
+                            if (trimmed.isEmpty()) {
+                                validationError = "Please enter a streak title."
+                            } else {
+                                viewModel.createStreak(
+                                    title = trimmed,
+                                    color = selectedColor,
+                                    icon = selectedIcon,
+                                    milestoneDays = milestoneDays,
+                                    startedAtMillis = selectedStartedAt,
+                                    onSuccess = onBack,
+                                )
+                            }
+                        },
+                        enabled = !isMutating,
+                        colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                            .testTag("create_streak_submit_button"),
                     ) {
                         Text(
-                            text = "MILESTONE GOAL",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = InkBlack,
+                            text = if (isMutating) "STARTING..." else "START JOURNEY",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                            color = DarkBackground,
                         )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            milestoneOptions.forEach { days ->
-                                val selected = days == selectedMilestone
-                                Box(
-                                    modifier = Modifier
-                                        .minimumInteractiveComponentSize()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(if (selected) LimeGreen else CreamBackground)
-                                        .border(2.dp, InkBlack, RoundedCornerShape(10.dp))
-                                        .clickable { selectedMilestone = days }
-                                        .padding(horizontal = 14.dp, vertical = 10.dp)
-                                        .testTag("milestone_option_$days"),
-                                ) {
-                                    Text(
-                                        text = "$days DAYS",
-                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                        color = InkBlack,
-                                    )
-                                }
-                            }
-                        }
                     }
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
-
-                NeoBrutalButton(
-                    text = if (isMutating) "SAVING..." else "START NEW STREAK",
-                    leadingIcon = Icons.Outlined.Add,
-                    containerColor = BrightYellow,
-                    enabled = !isMutating,
-                    onClick = {
-                        val trimmed = title.trim()
-                        if (trimmed.isEmpty()) {
-                            validationError = "Please enter a streak name."
-                        } else {
-                            viewModel.createStreak(
-                                title = trimmed,
-                                color = selectedColor,
-                                icon = selectedIcon,
-                                milestoneDays = selectedMilestone,
-                                startedAtMillis = selectedStartedAt,
-                                onSuccess = onBack,
-                            )
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("create_streak_submit_button"),
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
             }
         }
     }

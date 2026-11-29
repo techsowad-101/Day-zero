@@ -298,7 +298,7 @@ class StreakRepository(private val database: AppDatabase) {
             StreakEntity(
                 id = UUID.randomUUID().toString(),
                 title = "Personal Goals",
-                colorKey = StreakColor.YELLOW.name,
+                colorKey = StreakColor.GOLD.name,
                 iconKey = StreakIcon.STAR.name,
                 startedAtMillis = nowMillis - day5Offset,
                 milestoneDays = 14L,

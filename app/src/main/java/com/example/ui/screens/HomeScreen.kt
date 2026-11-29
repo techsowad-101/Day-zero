@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,25 +24,26 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tag
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,56 +55,52 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.R
 import com.example.model.Streak
 import com.example.model.UiState
 import com.example.model.calculatePreciseDuration
+import com.example.model.calculateUserRank
 import com.example.ui.StreakViewModel
-import com.example.ui.components.BreakStreakDialog
-import com.example.ui.components.NeoBrutalButton
-import com.example.ui.components.NeoBrutalFolderCard
-import com.example.ui.components.NeoBrutalIconButton
-import com.example.ui.components.NeoBrutalSegmentedProgress
-import com.example.ui.components.NeoBrutalSurface
-import com.example.ui.theme.BrightYellow
-import com.example.ui.theme.CardSurface
-import com.example.ui.theme.CreamBackground
-import com.example.ui.theme.ElectricBlue
-import com.example.ui.theme.HotPink
-import com.example.ui.theme.InkBlack
-import com.example.ui.theme.LimeGreen
-import com.example.ui.theme.MutedInk
-import com.example.ui.theme.SoftPurple
+import com.example.ui.components.AmoledBreakStreakDialog
+import com.example.ui.theme.AlertRed
+import com.example.ui.theme.DarkBackground
+import com.example.ui.theme.DarkCardBorder
+import com.example.ui.theme.DarkSurface
+import com.example.ui.theme.DarkSurfaceVariant
+import com.example.ui.theme.NeonCyan
+import com.example.ui.theme.NeonGreen
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.TextMuted
+import com.example.ui.theme.TextSubtle
+import com.example.ui.theme.WarmGold
 import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun HomeScreen(
     viewModel: StreakViewModel,
     onNavigateToNewStreak: () -> Unit,
     onNavigateToHistory: () -> Unit,
+    onNavigateToAchievements: () -> Unit,
     onNavigateToSettings: () -> Unit,
 ) {
     val streaksState by viewModel.streaksState.collectAsStateWithLifecycle()
     val profileState by viewModel.profileState.collectAsStateWithLifecycle()
-    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
-    val isSearchVisible by viewModel.isSearchVisible.collectAsStateWithLifecycle()
+    val historyState by viewModel.historyState.collectAsStateWithLifecycle()
     val isMutating by viewModel.isMutating.collectAsStateWithLifecycle()
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
 
-    val showSeconds = (profileState as? UiState.Success)?.data?.showSeconds ?: true
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var showBreakDialog by remember { mutableStateOf(false) }
-
-    val snackbarHostState = remember { SnackbarHostState() }
-
     LaunchedEffect(Unit) {
         while (true) {
             nowMillis = System.currentTimeMillis()
@@ -110,526 +108,466 @@ fun HomeScreen(
         }
     }
 
+    val streaks = (streaksState as? UiState.Success)?.data.orEmpty()
+    val historyEntries = (historyState as? UiState.Success)?.data.orEmpty()
+    val featuredStreak = streaks.firstOrNull { it.featured } ?: streaks.firstOrNull()
+
+    val maxHistoryDays = historyEntries.maxOfOrNull { it.daysAchieved } ?: 0L
+    val featuredDays = featuredStreak?.let { (nowMillis - it.startedAtMillis).coerceAtLeast(0L) / 86_400_000L } ?: 0L
+    val bestDays = maxOf(maxHistoryDays, featuredDays)
+    val userRank = calculateUserRank(bestDays)
+
+    var showBreakDialog by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
     LaunchedEffect(statusMessage) {
-        val msg = statusMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
-        viewModel.clearStatusMessage()
-    }
-
-    val allStreaks = (streaksState as? UiState.Success)?.data.orEmpty()
-    val activeStreak = remember(allStreaks) {
-        allStreaks.firstOrNull { it.featured } ?: allStreaks.firstOrNull()
-    }
-    val filteredStreaks = remember(allStreaks, searchQuery) {
-        val q = searchQuery.trim()
-        if (q.isEmpty()) allStreaks
-        else allStreaks.filter { it.title.contains(q, ignoreCase = true) }
-    }
-
-    if (showBreakDialog && activeStreak != null) {
-        BreakStreakDialog(
-            streak = activeStreak,
-            isMutating = isMutating,
-            onDismiss = { showBreakDialog = false },
-            onConfirmBreak = { note ->
-                viewModel.restartStreak(activeStreak, note)
-                showBreakDialog = false
-            },
-        )
+        statusMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearStatusMessage()
+        }
     }
 
     Scaffold(
-        containerColor = CreamBackground,
+        containerColor = DarkBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = {
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.navigationBarsPadding(),
-            ) { data ->
-                Snackbar(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .border(2.5.dp, InkBlack, RoundedCornerShape(14.dp)),
-                    containerColor = BrightYellow,
-                    contentColor = InkBlack,
-                    shape = RoundedCornerShape(14.dp),
-                ) {
-                    Text(
-                        text = data.visuals.message,
-                        style = MaterialTheme.typography.labelLarge,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            NavigationBar(
+                containerColor = DarkSurface,
+                tonalElevation = 0.dp,
+                modifier = Modifier.border(1.dp, DarkCardBorder)
+            ) {
+                NavigationBarItem(
+                    selected = true,
+                    onClick = {},
+                    icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") },
+                    label = { Text("Home") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = NeonCyan,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = NeonCyan,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkSurfaceVariant,
                     )
-                }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onNavigateToHistory,
+                    icon = { Icon(Icons.Outlined.History, contentDescription = "History") },
+                    label = { Text("History") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = NeonCyan,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = NeonCyan,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkSurfaceVariant,
+                    )
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onNavigateToAchievements,
+                    icon = { Icon(Icons.Outlined.EmojiEvents, contentDescription = "Badges") },
+                    label = { Text("Badges") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = NeonCyan,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = NeonCyan,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkSurfaceVariant,
+                    )
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onNavigateToSettings,
+                    icon = { Icon(Icons.Outlined.Settings, contentDescription = "Settings") },
+                    label = { Text("Settings") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = NeonCyan,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = NeonCyan,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkSurfaceVariant,
+                    )
+                )
             }
-        },
+        }
     ) { innerPadding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-            contentAlignment = Alignment.TopCenter,
+                .statusBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            // Top App Bar
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(NeonCyan.copy(alpha = 0.2f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("⚡", style = TextStyle(fontSize = 16.sp))
+                    }
+                    Text(
+                        text = "DAYZERO",
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black, letterSpacing = 2.sp),
+                        color = PureWhite,
+                    )
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IconButton(
+                        onClick = onNavigateToHistory,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(DarkSurface)
+                            .border(1.dp, DarkCardBorder, RoundedCornerShape(12.dp))
+                    ) {
+                        Icon(Icons.Outlined.History, contentDescription = "History", tint = PureWhite, modifier = Modifier.size(20.dp))
+                    }
+                    IconButton(
+                        onClick = onNavigateToSettings,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(DarkSurface)
+                            .border(1.dp, DarkCardBorder, RoundedCornerShape(12.dp))
+                    ) {
+                        Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = PureWhite, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
+
             LazyColumn(
                 modifier = Modifier
                     .widthIn(max = 600.dp)
                     .fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Top Bar: Settings on left, History + Search on right
                 item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        NeoBrutalIconButton(
-                            icon = Icons.Outlined.Settings,
-                            contentDescription = stringResource(R.string.cd_settings),
-                            onClick = onNavigateToSettings,
-                            modifier = Modifier.testTag("settings_button"),
-                        )
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            NeoBrutalIconButton(
-                                icon = Icons.Outlined.History,
-                                contentDescription = stringResource(R.string.cd_history),
-                                onClick = onNavigateToHistory,
-                                modifier = Modifier.testTag("history_button"),
-                            )
-                            NeoBrutalIconButton(
-                                icon = if (isSearchVisible) Icons.Outlined.Close else Icons.Outlined.Search,
-                                contentDescription = stringResource(R.string.cd_search),
-                                containerColor = if (isSearchVisible) BrightYellow else CardSurface,
-                                onClick = { viewModel.toggleSearch() },
-                                modifier = Modifier.testTag("search_button"),
-                            )
-                        }
-                    }
-                }
-
-                // Main Heading
-                item {
-                    Text(
-                        text = stringResource(R.string.home_headline),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = InkBlack,
-                    )
-                }
-
-                // Inline Search Bar
-                item {
-                    AnimatedVisibility(visible = isSearchVisible) {
-                        NeoBrutalSurface(
-                            backgroundColor = CardSurface,
-                            cornerRadius = 14.dp,
-                            shadowOffset = 3.5.dp,
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Tag,
-                                    contentDescription = null,
-                                    tint = InkBlack,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Box(modifier = Modifier.weight(1f)) {
-                                    if (searchQuery.isEmpty()) {
-                                        Text(
-                                            text = stringResource(R.string.search_placeholder),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = MutedInk,
-                                        )
-                                    }
-                                    BasicTextField(
-                                        value = searchQuery,
-                                        onValueChange = { viewModel.updateSearchQuery(it) },
-                                        singleLine = true,
-                                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = InkBlack),
-                                        cursorBrush = SolidColor(InkBlack),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .testTag("search_input"),
-                                    )
-                                }
-                                if (searchQuery.isNotEmpty()) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Close,
-                                        contentDescription = "Clear search",
-                                        tint = InkBlack,
-                                        modifier = Modifier
-                                            .size(22.dp)
-                                            .clickable { viewModel.updateSearchQuery("") },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Large Stopwatch Counter Card (Years, Months, Days, Hours, Minutes, Seconds)
-                item {
-                    when (val state = streaksState) {
-                        is UiState.Loading -> {
-                            NeoBrutalSurface(backgroundColor = CardSurface) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(210.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    CircularProgressIndicator(color = InkBlack, strokeWidth = 3.dp)
-                                }
-                            }
-                        }
-                        is UiState.Error -> {
-                            NeoBrutalSurface(backgroundColor = CardSurface) {
-                                Column(
-                                    modifier = Modifier.padding(18.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Text(
-                                        text = "Could not load streaks",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = InkBlack,
-                                    )
-                                    Text(
-                                        text = state.message,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MutedInk,
-                                    )
-                                }
-                            }
-                        }
-                        is UiState.Success -> {
-                            HeroStreakCounterCard(
-                                streak = activeStreak,
-                                nowMillis = nowMillis,
-                                showSeconds = showSeconds,
-                                onDeleteActive = {
-                                    if (activeStreak != null) viewModel.deleteStreak(activeStreak)
-                                },
-                            )
-                        }
-                    }
-                }
-
-                // START NEW & BREAK STREAK Action Buttons
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        NeoBrutalButton(
-                            text = "START NEW",
-                            leadingIcon = Icons.Outlined.Add,
-                            containerColor = BrightYellow,
-                            onClick = onNavigateToNewStreak,
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("start_new_streak_button"),
-                        )
-                        NeoBrutalButton(
-                            text = "BREAK STREAK",
-                            leadingIcon = Icons.Outlined.Refresh,
-                            containerColor = HotPink,
-                            enabled = activeStreak != null && !isMutating,
-                            onClick = { showBreakDialog = true },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("break_streak_button"),
-                        )
-                    }
-                }
-
-                // MY STREAKS Header
-                item {
+                    // User Rank & Badge Card
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(DarkSurface)
+                            .border(1.dp, WarmGold.copy(alpha = 0.3f), RoundedCornerShape(18.dp))
+                            .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.my_streaks_title),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                            color = InkBlack,
-                        )
                         Box(
                             modifier = Modifier
-                                .background(LimeGreen, RoundedCornerShape(8.dp))
-                                .border(2.dp, InkBlack, RoundedCornerShape(8.dp))
-                                .padding(horizontal = 10.dp, vertical = 3.dp),
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(WarmGold.copy(alpha = 0.15f)),
+                            contentAlignment = Alignment.Center,
                         ) {
+                            Text(userRank.emoji, style = TextStyle(fontSize = 24.sp))
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${filteredStreaks.size} ACTIVE",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                                color = InkBlack,
+                                text = "RANK: ${userRank.title.uppercase()}",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black),
+                                color = WarmGold,
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "Best record: $bestDays days achieved",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextMuted,
                             )
                         }
                     }
                 }
 
-                // 2-Column Grid of Folder-Tab Streak Cards
-                if (streaksState is UiState.Success && filteredStreaks.isEmpty()) {
+                if (featuredStreak != null) {
                     item {
-                        NeoBrutalSurface(backgroundColor = CardSurface) {
+                        val breakdown = remember(featuredStreak.startedAtMillis, nowMillis / 1000L) {
+                            calculatePreciseDuration(featuredStreak.startedAtMillis, nowMillis)
+                        }
+                        val milestone = featuredStreak.milestoneDays.toFloat().coerceAtLeast(1f)
+                        val progressFraction = (breakdown.totalMillis / (milestone * 86_400_000f)).coerceIn(0f, 1f)
+
+                        // Center Circular Live Streak Timer Card
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(28.dp))
+                                .background(DarkSurface)
+                                .border(1.dp, DarkCardBorder, RoundedCornerShape(28.dp))
+                                .padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(20.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = featuredStreak.title.uppercase(),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                                    color = PureWhite,
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(NeonGreen.copy(alpha = 0.15f))
+                                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = "ACTIVE",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = NeonGreen,
+                                    )
+                                }
+                            }
+
+                            // Circular Progress Timer Ring
+                            Box(
+                                modifier = Modifier
+                                    .size(230.dp)
+                                    .padding(8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                val animatedProgress by animateFloatAsState(targetValue = progressFraction, label = "progressRing")
+                                val ringColor = featuredStreak.streakColor.accent
+
+                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                    drawCircle(
+                                        color = DarkSurfaceVariant,
+                                        style = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
+                                    )
+                                    drawArc(
+                                        color = ringColor,
+                                        startAngle = -90f,
+                                        sweepAngle = 360f * animatedProgress,
+                                        useCenter = false,
+                                        style = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
+                                    )
+                                }
+
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = "${breakdown.days}",
+                                        style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Black, fontSize = 52.sp),
+                                        color = PureWhite,
+                                    )
+                                    Text(
+                                        text = if (breakdown.days == 1L) "DAY" else "DAYS",
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 2.sp),
+                                        color = TextMuted,
+                                    )
+                                }
+                            }
+
+                            // Full Stopwatch Breakdown (Years, Months, Days, Hours, Minutes, Seconds)
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(DarkSurfaceVariant)
+                                    .padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Text(
-                                    text = if (searchQuery.isBlank()) "No streaks yet" else "No matching streaks",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = InkBlack,
-                                )
-                                Text(
-                                    text = if (searchQuery.isBlank()) {
-                                        "Tap START NEW above to launch your first stopwatch streak."
-                                    } else {
-                                        "Try another search term or clear your filter."
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MutedInk,
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceAround,
+                                ) {
+                                    TimeUnitCell(value = breakdown.years, label = "YEARS")
+                                    TimeUnitCell(value = breakdown.months, label = "MONTHS")
+                                    TimeUnitCell(value = breakdown.days, label = "DAYS")
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceAround,
+                                ) {
+                                    TimeUnitCell(value = breakdown.hours, label = "HOURS")
+                                    TimeUnitCell(value = breakdown.minutes, label = "MINS")
+                                    TimeUnitCell(value = breakdown.seconds, label = "SECS")
+                                }
+                            }
+
+                            Text(
+                                text = "Started on ${SimpleDateFormat("MMM dd, yyyy • HH:mm", Locale.getDefault()).format(Date(featuredStreak.startedAtMillis))}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSubtle,
+                            )
+
+                            // Action Buttons: Start New (never opens break dialog) & Break Streak
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Button(
+                                    onClick = onNavigateToNewStreak,
+                                    colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(50.dp)
+                                        .testTag("home_start_new_button"),
+                                ) {
+                                    Icon(Icons.Outlined.Add, contentDescription = null, tint = DarkBackground, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("START NEW", color = DarkBackground, fontWeight = FontWeight.Black)
+                                }
+
+                                Button(
+                                    onClick = { showBreakDialog = true },
+                                    colors = ButtonDefaults.buttonColors(containerColor = AlertRed.copy(alpha = 0.2f)),
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, AlertRed.copy(alpha = 0.5f)),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(50.dp)
+                                        .testTag("home_break_streak_button"),
+                                ) {
+                                    Text("BREAK STREAK", color = AlertRed, fontWeight = FontWeight.Black)
+                                }
                             }
                         }
                     }
                 } else {
-                    val rows = filteredStreaks.chunked(2)
-                    items(rows, key = { pair -> pair.joinToString("_") { it.id } }) { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(DarkSurface)
+                                .border(1.dp, DarkCardBorder, RoundedCornerShape(24.dp))
+                                .padding(32.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            NeoBrutalFolderCard(
-                                streak = pair[0],
-                                nowMillis = nowMillis,
-                                onClick = { viewModel.selectFeaturedStreak(pair[0]) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("streak_card_${pair[0].id}"),
+                            Text("⚡", style = TextStyle(fontSize = 48.sp))
+                            Text(
+                                text = "NO ACTIVE STREAK",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
+                                color = PureWhite,
                             )
-                            if (pair.size > 1) {
-                                NeoBrutalFolderCard(
-                                    streak = pair[1],
-                                    nowMillis = nowMillis,
-                                    onClick = { viewModel.selectFeaturedStreak(pair[1]) },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .testTag("streak_card_${pair[1].id}"),
-                                )
-                            } else {
-                                Spacer(modifier = Modifier.weight(1f))
+                            Text(
+                                text = "Start your journey today and build unbreakable daily discipline.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextMuted,
+                                textAlign = TextAlign.Center,
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Button(
+                                onClick = onNavigateToNewStreak,
+                                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp)
+                                    .testTag("home_start_first_streak_button"),
+                            ) {
+                                Text("START NEW JOURNEY", color = DarkBackground, fontWeight = FontWeight.Black)
                             }
                         }
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(12.dp)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeroStreakCounterCard(
-    streak: Streak?,
-    nowMillis: Long,
-    showSeconds: Boolean,
-    onDeleteActive: () -> Unit,
-) {
-    val duration = remember(streak?.startedAtMillis, nowMillis) {
-        if (streak != null) calculatePreciseDuration(streak.startedAtMillis, nowMillis)
-        else calculatePreciseDuration(nowMillis, nowMillis)
-    }
-    val dayDigits = String.format("%03d", duration.days)
-    val accent = streak?.streakColor?.accent ?: BrightYellow
-
-    NeoBrutalSurface(
-        backgroundColor = CardSurface,
-        cornerRadius = 22.dp,
-        shadowOffset = 5.dp,
-        modifier = Modifier.testTag("hero_streak_card"),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .background(accent, RoundedCornerShape(10.dp))
-                            .border(2.dp, InkBlack, RoundedCornerShape(10.dp))
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
+                if (streaks.size > 1) {
+                    item {
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "DAY $dayDigits",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 0.8.sp,
-                            ),
-                            color = InkBlack,
+                            text = "YOUR STREAKS",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = TextSubtle,
                         )
                     }
 
-                    if (streak != null) {
+                    items(streaks.filter { !it.featured }) { streak ->
+                        val duration = remember(streak.startedAtMillis, nowMillis / 1000L) {
+                            calculatePreciseDuration(streak.startedAtMillis, nowMillis)
+                        }
                         Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(DarkSurface)
+                                .border(1.dp, DarkCardBorder, RoundedCornerShape(16.dp))
+                                .clickable { viewModel.selectFeaturedStreak(streak) }
+                                .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Icon(
-                                imageVector = streak.streakIcon.vector,
-                                contentDescription = null,
-                                tint = InkBlack,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Text(
-                                text = streak.title,
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = InkBlack,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = streak.title,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = PureWhite,
+                                )
+                                Text(
+                                    text = "${duration.days} Days • Tap to focus",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextMuted,
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(DarkSurfaceVariant)
+                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Text("FOCUS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = NeonCyan)
+                            }
                         }
                     }
                 }
 
-                if (streak != null) {
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(CreamBackground)
-                            .border(1.5.dp, InkBlack, RoundedCornerShape(9.dp))
-                            .clickable(onClick = onDeleteActive)
-                            .testTag("delete_active_streak_button"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.DeleteOutline,
-                            contentDescription = "Delete streak",
-                            tint = InkBlack,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
+                item {
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
-
-            // Row 1: Years, Months, Days
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CounterUnitTile(
-                    value = String.format("%02d", duration.years),
-                    label = "YEARS",
-                    bgColor = BrightYellow.copy(alpha = 0.3f),
-                    modifier = Modifier.weight(1f),
-                )
-                CounterUnitTile(
-                    value = String.format("%02d", duration.months),
-                    label = "MONTHS",
-                    bgColor = ElectricBlue.copy(alpha = 0.25f),
-                    modifier = Modifier.weight(1f),
-                )
-                CounterUnitTile(
-                    value = String.format("%02d", duration.days),
-                    label = "DAYS",
-                    bgColor = LimeGreen.copy(alpha = 0.28f),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            // Row 2: Hours, Minutes, Seconds
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CounterUnitTile(
-                    value = String.format("%02d", duration.hours),
-                    label = "HOURS",
-                    bgColor = HotPink.copy(alpha = 0.22f),
-                    modifier = Modifier.weight(1f),
-                )
-                CounterUnitTile(
-                    value = String.format("%02d", duration.minutes),
-                    label = "MINUTES",
-                    bgColor = SoftPurple.copy(alpha = 0.24f),
-                    modifier = Modifier.weight(1f),
-                )
-                if (showSeconds) {
-                    CounterUnitTile(
-                        value = String.format("%02d", duration.seconds),
-                        label = "SECONDS",
-                        bgColor = BrightYellow.copy(alpha = 0.4f),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-
-            NeoBrutalSegmentedProgress(
-                currentDays = duration.days + (duration.months * 30L) + (duration.years * 365L),
-                milestoneDays = streak?.milestoneDays ?: 30L,
-            )
         }
+    }
+
+    if (showBreakDialog && featuredStreak != null) {
+        AmoledBreakStreakDialog(
+            streak = featuredStreak,
+            isMutating = isMutating,
+            onDismiss = { showBreakDialog = false },
+            onConfirmBreak = { note ->
+                showBreakDialog = false
+                viewModel.restartStreak(featuredStreak, note)
+            }
+        )
     }
 }
 
 @Composable
-private fun CounterUnitTile(
-    value: String,
-    label: String,
-    bgColor: Color,
-    modifier: Modifier = Modifier,
-) {
+fun TimeUnitCell(value: Long, label: String) {
     Column(
-        modifier = modifier
-            .background(bgColor, RoundedCornerShape(12.dp))
-            .border(2.dp, InkBlack, RoundedCornerShape(12.dp))
-            .padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
-            text = value,
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 22.sp,
-            ),
-            color = InkBlack,
-            maxLines = 1,
+            text = String.format(Locale.getDefault(), "%02d", value),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+            color = PureWhite,
         )
-        Spacer(modifier = Modifier.height(1.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.sp,
-                fontWeight = FontWeight.ExtraBold,
-            ),
-            color = MutedInk,
-            maxLines = 1,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+            color = TextSubtle,
         )
     }
 }

@@ -2,21 +2,21 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Neo-Brutalism Light Palette (Warm Cream + Ink Black + Bold Pop Accents)
-val CreamBackground = Color(0xFFFAF6EE)
-val CardSurface = Color(0xFFFFFFFF)
-val WarmSand = Color(0xFFF1E9D9)
-val InkBlack = Color(0xFF111111)
-val MutedInk = Color(0xFF4A4740)
+// Sleek Dark AMOLED Theme Palette (inspired by fitness & habit tracker reference)
+val DarkBackground = Color(0xFF090A0F)
+val DarkSurface = Color(0xFF13151D)
+val DarkSurfaceVariant = Color(0xFF1D212E)
+val DarkCardBorder = Color(0xFF2A2F42)
 
-// Primary Bold Accents (matching reference Neo-Brutalism UI)
-val BrightYellow = Color(0xFFFFD233)
-val SoftYellow = Color(0xFFFFE58F)
-val HotPink = Color(0xFFFF5C8A)
-val SoftPink = Color(0xFFFFC2D4)
-val LimeGreen = Color(0xFF9BE130)
-val VividGreen = Color(0xFF2ED45A)
-val ElectricBlue = Color(0xFF4DA6FF)
-val SoftPurple = Color(0xFF9B72FF)
-val CoralOrange = Color(0xFFFF8A3D)
+val PureWhite = Color(0xFFFFFFFF)
+val TextMuted = Color(0xFF94A3B8)
+val TextSubtle = Color(0xFF64748B)
+
+// Neon / Vibrant Accents
+val NeonCyan = Color(0xFF06B6D4)
+val NeonGreen = Color(0xFF10B981)
+val ElectricPurple = Color(0xFF8B5CF6)
+val VibrantBlue = Color(0xFF3B82F6)
+val WarmGold = Color(0xFFF59E0B)
+val NeonPink = Color(0xFFEC4899)
 val AlertRed = Color(0xFFEF4444)
