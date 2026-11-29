@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Refresh
@@ -54,14 +53,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.UiState
 import com.example.ui.StreakViewModel
-import com.example.ui.components.GlassSidebar
-import com.example.ui.theme.GlassCyan
-import com.example.ui.theme.LiquidBorder
-import com.example.ui.theme.LiquidCardSurface
-import com.example.ui.theme.LiquidCardSurfaceElevated
-import com.example.ui.theme.LiquidDarkBackground
+import com.example.ui.components.RankSidebar
+import com.example.ui.theme.DarkBorder
+import com.example.ui.theme.DarkCard
+import com.example.ui.theme.DarkCardElevated
+import com.example.ui.theme.GreenRing
+import com.example.ui.theme.PureBlack
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.TextMutedGray
+import com.example.ui.theme.TextMuted
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -70,25 +69,34 @@ fun SettingsScreen(
     onNavigateHome: () -> Unit,
     onNavigateNewStreak: () -> Unit,
     onNavigateHistory: () -> Unit,
-    onNavigateAchievements: () -> Unit,
     onNavigateSettings: () -> Unit,
 ) {
     val profileState by viewModel.profileState.collectAsStateWithLifecycle()
     val isMutating by viewModel.isMutating.collectAsStateWithLifecycle()
+    val historyState by viewModel.historyState.collectAsStateWithLifecycle()
+    val streaksState by viewModel.streaksState.collectAsStateWithLifecycle()
+
     val profile = (profileState as? UiState.Success)?.data
     val showSeconds = profile?.showSeconds ?: true
     val defaultMilestone = profile?.defaultMilestoneDays ?: 30L
     val milestoneOptions = listOf(7L, 21L, 30L, 60L, 100L)
     var isSidebarOpen by remember { mutableStateOf(false) }
 
+    val historyEntries = (historyState as? UiState.Success)?.data.orEmpty()
+    val activeStreaks = (streaksState as? UiState.Success)?.data.orEmpty()
+    val bestDays = maxOf(
+        historyEntries.maxOfOrNull { it.daysAchieved } ?: 0L,
+        activeStreaks.maxOfOrNull { (System.currentTimeMillis() - it.startedAtMillis) / 86_400_000L } ?: 0L
+    )
+
     Scaffold(
-        containerColor = LiquidDarkBackground,
+        containerColor = PureBlack,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             NavigationBar(
-                containerColor = LiquidDarkBackground,
+                containerColor = PureBlack,
                 tonalElevation = 0.dp,
-                modifier = Modifier.border(1.dp, LiquidBorder)
+                modifier = Modifier.border(1.dp, DarkBorder)
             ) {
                 NavigationBarItem(
                     selected = false,
@@ -96,11 +104,11 @@ fun SettingsScreen(
                     icon = { Icon(Icons.Outlined.Menu, contentDescription = "Menu") },
                     label = { Text("Home") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
+                        selectedIconColor = GreenRing,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = GreenRing,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkCardElevated,
                     )
                 )
                 NavigationBarItem(
@@ -109,24 +117,11 @@ fun SettingsScreen(
                     icon = { Icon(Icons.Outlined.History, contentDescription = "History") },
                     label = { Text("History") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
-                    )
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = onNavigateAchievements,
-                    icon = { Icon(Icons.Outlined.EmojiEvents, contentDescription = "Achievements") },
-                    label = { Text("Badges") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
+                        selectedIconColor = GreenRing,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = GreenRing,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkCardElevated,
                     )
                 )
                 NavigationBarItem(
@@ -135,11 +130,11 @@ fun SettingsScreen(
                     icon = { Icon(Icons.Outlined.Settings, contentDescription = "Settings") },
                     label = { Text("Settings") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
+                        selectedIconColor = GreenRing,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = GreenRing,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkCardElevated,
                     )
                 )
             }
@@ -168,8 +163,8 @@ fun SettingsScreen(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(LiquidCardSurface)
-                            .border(1.dp, LiquidBorder, RoundedCornerShape(12.dp))
+                            .background(DarkCard)
+                            .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
                     ) {
                         Icon(Icons.Outlined.Menu, contentDescription = "Menu", tint = PureWhite, modifier = Modifier.size(20.dp))
                     }
@@ -188,20 +183,20 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     item {
-                        // Preferences Card (Liquid Glass)
+                        // Preferences Card
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(LiquidCardSurface)
-                                .border(1.dp, LiquidBorder, RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(DarkCard)
+                                .border(1.dp, DarkBorder, RoundedCornerShape(18.dp))
                                 .padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             Text(
                                 text = "PREFERENCES",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = TextMutedGray,
+                                color = TextMuted,
                             )
 
                             Row(
@@ -218,7 +213,7 @@ fun SettingsScreen(
                                     Text(
                                         text = "Update live stopwatch every second",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextMutedGray,
+                                        color = TextMuted,
                                     )
                                 }
                                 Switch(
@@ -227,10 +222,10 @@ fun SettingsScreen(
                                         viewModel.updatePreferences(checked, defaultMilestone)
                                     },
                                     colors = SwitchDefaults.colors(
-                                        checkedThumbColor = LiquidDarkBackground,
-                                        checkedTrackColor = GlassCyan,
+                                        checkedThumbColor = PureBlack,
+                                        checkedTrackColor = GreenRing,
                                         uncheckedThumbColor = PureWhite,
-                                        uncheckedTrackColor = LiquidCardSurfaceElevated,
+                                        uncheckedTrackColor = DarkCardElevated,
                                     ),
                                     modifier = Modifier.testTag("show_seconds_switch"),
                                 )
@@ -243,16 +238,16 @@ fun SettingsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(LiquidCardSurface)
-                                .border(1.dp, LiquidBorder, RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(DarkCard)
+                                .border(1.dp, DarkBorder, RoundedCornerShape(18.dp))
                                 .padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             Text(
                                 text = "DEFAULT MILESTONE GOAL",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = TextMutedGray,
+                                color = TextMuted,
                             )
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -263,12 +258,12 @@ fun SettingsScreen(
                                     Box(
                                         modifier = Modifier
                                             .minimumInteractiveComponentSize()
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(if (selected) GlassCyan else LiquidCardSurfaceElevated)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(if (selected) GreenRing else DarkCardElevated)
                                             .border(
                                                 width = 1.dp,
-                                                color = if (selected) GlassCyan else LiquidBorder,
-                                                shape = RoundedCornerShape(12.dp),
+                                                color = if (selected) GreenRing else DarkBorder,
+                                                shape = RoundedCornerShape(10.dp),
                                             )
                                             .clickable { viewModel.updatePreferences(showSeconds, days) }
                                             .padding(horizontal = 14.dp, vertical = 10.dp)
@@ -277,7 +272,7 @@ fun SettingsScreen(
                                         Text(
                                             text = "$days DAYS",
                                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                            color = if (selected) LiquidDarkBackground else PureWhite,
+                                            color = if (selected) PureBlack else PureWhite,
                                         )
                                     }
                                 }
@@ -290,26 +285,26 @@ fun SettingsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(LiquidCardSurface)
-                                .border(1.dp, LiquidBorder, RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(DarkCard)
+                                .border(1.dp, DarkBorder, RoundedCornerShape(18.dp))
                                 .padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             Text(
                                 text = "STARTER DATA",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = TextMutedGray,
+                                color = TextMuted,
                             )
                             Text(
-                                text = "Restore default sample streaks (Study Focus, Fitness, No Phone) if you need inspiration.",
+                                text = "Restore default sample streaks if you need inspiration.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextMutedGray,
+                                color = TextMuted,
                             )
                             Button(
                                 onClick = { viewModel.restoreStarterStreaks() },
                                 enabled = !isMutating,
-                                colors = ButtonDefaults.buttonColors(containerColor = LiquidCardSurfaceElevated),
+                                colors = ButtonDefaults.buttonColors(containerColor = DarkCardElevated),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -328,14 +323,14 @@ fun SettingsScreen(
                 }
             }
 
-            GlassSidebar(
+            RankSidebar(
                 isOpen = isSidebarOpen,
+                currentBestDays = bestDays,
                 onClose = { isSidebarOpen = false },
                 onNavigateHome = onNavigateHome,
                 onNavigateNewStreak = onNavigateNewStreak,
                 onNavigateHistory = onNavigateHistory,
-                onNavigateAchievements = onNavigateAchievements,
-                onNavigateSettings = onNavigateSettings,
+                onNavigateSettings = {},
             )
         }
     }

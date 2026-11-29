@@ -24,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Settings
@@ -50,15 +49,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.StreakHistoryEntry
 import com.example.model.UiState
 import com.example.ui.StreakViewModel
-import com.example.ui.components.GlassSidebar
-import com.example.ui.theme.GlassCyan
-import com.example.ui.theme.GlassGold
-import com.example.ui.theme.LiquidBorder
-import com.example.ui.theme.LiquidCardSurface
-import com.example.ui.theme.LiquidCardSurfaceElevated
-import com.example.ui.theme.LiquidDarkBackground
+import com.example.ui.components.RankSidebar
+import com.example.ui.theme.AccentGold
+import com.example.ui.theme.DarkBorder
+import com.example.ui.theme.DarkCard
+import com.example.ui.theme.DarkCardElevated
+import com.example.ui.theme.GreenRing
+import com.example.ui.theme.PureBlack
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.TextMutedGray
+import com.example.ui.theme.TextMuted
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -69,7 +68,6 @@ fun HistoryScreen(
     onNavigateHome: () -> Unit,
     onNavigateNewStreak: () -> Unit,
     onNavigateHistory: () -> Unit,
-    onNavigateAchievements: () -> Unit,
     onNavigateSettings: () -> Unit,
 ) {
     val historyState by viewModel.historyState.collectAsStateWithLifecycle()
@@ -86,13 +84,13 @@ fun HistoryScreen(
     val bestLoggedDays = remember(entries) { entries.maxOfOrNull { it.daysAchieved } ?: 0L }
 
     Scaffold(
-        containerColor = LiquidDarkBackground,
+        containerColor = PureBlack,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             NavigationBar(
-                containerColor = LiquidDarkBackground,
+                containerColor = PureBlack,
                 tonalElevation = 0.dp,
-                modifier = Modifier.border(1.dp, LiquidBorder)
+                modifier = Modifier.border(1.dp, DarkBorder)
             ) {
                 NavigationBarItem(
                     selected = false,
@@ -100,11 +98,11 @@ fun HistoryScreen(
                     icon = { Icon(Icons.Outlined.Menu, contentDescription = "Menu") },
                     label = { Text("Home") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
+                        selectedIconColor = GreenRing,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = GreenRing,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkCardElevated,
                     )
                 )
                 NavigationBarItem(
@@ -113,24 +111,11 @@ fun HistoryScreen(
                     icon = { Icon(Icons.Outlined.History, contentDescription = "History") },
                     label = { Text("History") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
-                    )
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = onNavigateAchievements,
-                    icon = { Icon(Icons.Outlined.EmojiEvents, contentDescription = "Achievements") },
-                    label = { Text("Badges") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
+                        selectedIconColor = GreenRing,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = GreenRing,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkCardElevated,
                     )
                 )
                 NavigationBarItem(
@@ -139,11 +124,11 @@ fun HistoryScreen(
                     icon = { Icon(Icons.Outlined.Settings, contentDescription = "Settings") },
                     label = { Text("Settings") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
+                        selectedIconColor = GreenRing,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = GreenRing,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkCardElevated,
                     )
                 )
             }
@@ -173,8 +158,8 @@ fun HistoryScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(LiquidCardSurface)
-                                .border(1.dp, LiquidBorder, RoundedCornerShape(12.dp))
+                                .background(DarkCard)
+                                .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
                         ) {
                             Icon(Icons.Outlined.Menu, contentDescription = "Menu", tint = PureWhite, modifier = Modifier.size(20.dp))
                         }
@@ -186,15 +171,15 @@ fun HistoryScreen(
                     }
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(LiquidCardSurface)
-                            .border(1.dp, LiquidBorder, RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(DarkCard)
+                            .border(1.dp, DarkBorder, RoundedCornerShape(16.dp))
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
                             text = "Record: $bestLoggedDays Days",
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = GlassGold,
+                            color = AccentGold,
                         )
                     }
                 }
@@ -248,7 +233,7 @@ fun HistoryScreen(
                                 Text(
                                     text = "Completed and broken streaks will appear here.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextMutedGray,
+                                    color = TextMuted,
                                 )
                             }
                         }
@@ -267,13 +252,13 @@ fun HistoryScreen(
                 }
             }
 
-            GlassSidebar(
+            RankSidebar(
                 isOpen = isSidebarOpen,
+                currentBestDays = bestLoggedDays,
                 onClose = { isSidebarOpen = false },
                 onNavigateHome = onNavigateHome,
                 onNavigateNewStreak = onNavigateNewStreak,
-                onNavigateHistory = onNavigateHistory,
-                onNavigateAchievements = onNavigateAchievements,
+                onNavigateHistory = {},
                 onNavigateSettings = onNavigateSettings,
             )
         }
@@ -289,8 +274,8 @@ fun FilterChipItem(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) GlassCyan else LiquidCardSurface)
-            .border(1.dp, if (selected) GlassCyan else LiquidBorder, RoundedCornerShape(12.dp))
+            .background(if (selected) GreenRing else DarkCard)
+            .border(1.dp, if (selected) GreenRing else DarkBorder, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
@@ -298,7 +283,7 @@ fun FilterChipItem(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-            color = if (selected) LiquidDarkBackground else PureWhite,
+            color = if (selected) PureBlack else PureWhite,
         )
     }
 }
@@ -315,9 +300,9 @@ fun HistoryCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(LiquidCardSurface)
-            .border(1.dp, LiquidBorder, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .background(DarkCard)
+            .border(1.dp, DarkBorder, RoundedCornerShape(18.dp))
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -344,9 +329,9 @@ fun HistoryCard(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(LiquidCardSurfaceElevated)
+                    .background(DarkCardElevated)
             ) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete", tint = TextMutedGray, modifier = Modifier.size(16.dp))
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete", tint = TextMuted, modifier = Modifier.size(16.dp))
             }
         }
 
@@ -355,21 +340,21 @@ fun HistoryCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column {
-                Text("DURATION", style = MaterialTheme.typography.labelSmall, color = TextMutedGray)
+                Text("DURATION", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "${entry.daysAchieved} Days",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
-                    color = GlassGold,
+                    color = AccentGold,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("DATES", style = MaterialTheme.typography.labelSmall, color = TextMutedGray)
+                Text("DATES", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "$startDateStr - $endDateStr",
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                    color = TextMutedGray,
+                    color = TextMuted,
                 )
             }
         }
@@ -379,13 +364,13 @@ fun HistoryCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(LiquidCardSurfaceElevated)
+                    .background(DarkCardElevated)
                     .padding(12.dp)
             ) {
                 Text(
                     text = "Reflection: \"${entry.note}\"",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMutedGray,
+                    color = TextMuted,
                 )
             }
         }

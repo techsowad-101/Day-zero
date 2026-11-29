@@ -22,10 +22,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Settings
@@ -65,19 +65,16 @@ import com.example.model.calculatePreciseDuration
 import com.example.model.calculateUserRank
 import com.example.ui.StreakViewModel
 import com.example.ui.components.AmoledBreakStreakDialog
-import com.example.ui.components.GlassSidebar
 import com.example.ui.components.GlassVideoPlayerCard
-import com.example.ui.theme.GlassCyan
-import com.example.ui.theme.GlassGold
-import com.example.ui.theme.GlassGreen
-import com.example.ui.theme.GlassRed
-import com.example.ui.theme.GlassSilver
-import com.example.ui.theme.LiquidBorder
-import com.example.ui.theme.LiquidCardSurface
-import com.example.ui.theme.LiquidCardSurfaceElevated
-import com.example.ui.theme.LiquidDarkBackground
+import com.example.ui.components.RankSidebar
+import com.example.ui.theme.AccentRed
+import com.example.ui.theme.DarkBorder
+import com.example.ui.theme.DarkCard
+import com.example.ui.theme.DarkCardElevated
+import com.example.ui.theme.GreenRing
+import com.example.ui.theme.PureBlack
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.TextMutedGray
+import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextLightGray
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -89,7 +86,6 @@ fun HomeScreen(
     viewModel: StreakViewModel,
     onNavigateToNewStreak: () -> Unit,
     onNavigateToHistory: () -> Unit,
-    onNavigateToAchievements: () -> Unit,
     onNavigateToSettings: () -> Unit,
 ) {
     val streaksState by viewModel.streaksState.collectAsStateWithLifecycle()
@@ -127,26 +123,26 @@ fun HomeScreen(
     }
 
     Scaffold(
-        containerColor = LiquidDarkBackground,
+        containerColor = PureBlack,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             NavigationBar(
-                containerColor = LiquidDarkBackground,
+                containerColor = PureBlack,
                 tonalElevation = 0.dp,
-                modifier = Modifier.border(1.dp, LiquidBorder)
+                modifier = Modifier.border(1.dp, DarkBorder)
             ) {
                 NavigationBarItem(
                     selected = true,
                     onClick = {},
-                    icon = { Icon(Icons.Outlined.Menu, contentDescription = "Menu") },
+                    icon = { Icon(Icons.Outlined.Menu, contentDescription = "Home") },
                     label = { Text("Home") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
+                        selectedIconColor = GreenRing,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = GreenRing,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkCardElevated,
                     )
                 )
                 NavigationBarItem(
@@ -155,24 +151,11 @@ fun HomeScreen(
                     icon = { Icon(Icons.Outlined.History, contentDescription = "History") },
                     label = { Text("History") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
-                    )
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = onNavigateToAchievements,
-                    icon = { Icon(Icons.Outlined.EmojiEvents, contentDescription = "Badges") },
-                    label = { Text("Badges") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
+                        selectedIconColor = GreenRing,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = GreenRing,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkCardElevated,
                     )
                 )
                 NavigationBarItem(
@@ -181,11 +164,11 @@ fun HomeScreen(
                     icon = { Icon(Icons.Outlined.Settings, contentDescription = "Settings") },
                     label = { Text("Settings") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = GlassCyan,
-                        unselectedIconColor = TextMutedGray,
-                        selectedTextColor = GlassCyan,
-                        unselectedTextColor = TextMutedGray,
-                        indicatorColor = LiquidCardSurfaceElevated,
+                        selectedIconColor = GreenRing,
+                        unselectedIconColor = TextMuted,
+                        selectedTextColor = GreenRing,
+                        unselectedTextColor = TextMuted,
+                        indicatorColor = DarkCardElevated,
                     )
                 )
             }
@@ -201,7 +184,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Top Glass Bar
+                // Top Bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -215,8 +198,8 @@ fun HomeScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(LiquidCardSurface)
-                                .border(1.dp, LiquidBorder, RoundedCornerShape(12.dp))
+                                .background(DarkCard)
+                                .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
                         ) {
                             Icon(Icons.Outlined.Menu, contentDescription = "Menu", tint = PureWhite, modifier = Modifier.size(20.dp))
                         }
@@ -233,8 +216,8 @@ fun HomeScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(LiquidCardSurface)
-                                .border(1.dp, LiquidBorder, RoundedCornerShape(12.dp))
+                                .background(DarkCard)
+                                .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
                         ) {
                             Icon(Icons.Outlined.History, contentDescription = "History", tint = PureWhite, modifier = Modifier.size(20.dp))
                         }
@@ -243,8 +226,8 @@ fun HomeScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(LiquidCardSurface)
-                                .border(1.dp, LiquidBorder, RoundedCornerShape(12.dp))
+                                .background(DarkCard)
+                                .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
                         ) {
                             Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = PureWhite, modifier = Modifier.size(20.dp))
                         }
@@ -260,22 +243,23 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     item {
-                        // User Rank & Badge Card (Glass)
+                        // Current Rank Card near top
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(LiquidCardSurface)
-                                .border(1.dp, GlassGold.copy(alpha = 0.4f), RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(DarkCard)
+                                .border(1.dp, GreenRing.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                                .clickable { isSidebarOpen = true }
                                 .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(GlassGold.copy(alpha = 0.15f)),
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .background(GreenRing.copy(alpha = 0.2f)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(userRank.emoji, style = TextStyle(fontSize = 24.sp))
@@ -284,13 +268,13 @@ fun HomeScreen(
                                 Text(
                                     text = "RANK: ${userRank.title.uppercase()}",
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black),
-                                    color = GlassGold,
+                                    color = GreenRing,
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Best record: $bestDays days achieved",
+                                    text = "Tap to view rank progression • $bestDays days",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextMutedGray,
+                                    color = TextMuted,
                                 )
                             }
                         }
@@ -304,13 +288,13 @@ fun HomeScreen(
                             val milestone = featuredStreak.milestoneDays.toFloat().coerceAtLeast(1f)
                             val progressFraction = (breakdown.totalMillis / (milestone * 86_400_000f)).coerceIn(0f, 1f)
 
-                            // Center Circular Live Streak Timer Card (Liquid Glass)
+                            // Center Circular Timer Card with Green Animated Ring
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(28.dp))
-                                    .background(LiquidCardSurface)
-                                    .border(1.dp, LiquidBorder, RoundedCornerShape(28.dp))
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(DarkCard)
+                                    .border(1.dp, DarkBorder, RoundedCornerShape(24.dp))
                                     .padding(24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -328,64 +312,64 @@ fun HomeScreen(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(GlassGreen.copy(alpha = 0.15f))
+                                            .background(GreenRing.copy(alpha = 0.2f))
                                             .padding(horizontal = 8.dp, vertical = 4.dp)
                                     ) {
                                         Text(
                                             text = "ACTIVE",
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = GlassGreen,
+                                            color = GreenRing,
                                         )
                                     }
                                 }
 
-                                // Circular Progress Timer Ring
+                                // Large Circular Timer in the Center with Green Ring
                                 Box(
                                     modifier = Modifier
-                                        .size(230.dp)
+                                        .size(240.dp)
                                         .padding(8.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    val animatedProgress by animateFloatAsState(targetValue = progressFraction, label = "progressRing")
-                                    val ringColor = featuredStreak.streakColor.accent
+                                    val animatedProgress by animateFloatAsState(targetValue = progressFraction, label = "greenRingAnim")
 
                                     Canvas(modifier = Modifier.fillMaxSize()) {
                                         drawCircle(
-                                            color = LiquidCardSurfaceElevated,
-                                            style = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
+                                            color = DarkCardElevated,
+                                            style = Stroke(width = 14.dp.toPx(), cap = StrokeCap.Round)
                                         )
                                         drawArc(
-                                            color = ringColor,
+                                            color = GreenRing,
                                             startAngle = -90f,
                                             sweepAngle = 360f * animatedProgress,
                                             useCenter = false,
-                                            style = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
+                                            style = Stroke(width = 14.dp.toPx(), cap = StrokeCap.Round)
                                         )
                                     }
 
+                                    // Display months, days, hours, minutes, and seconds inside the circle (No years!)
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
                                         Text(
                                             text = "${breakdown.days}",
-                                            style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Black, fontSize = 52.sp),
+                                            style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Black, fontSize = 48.sp),
                                             color = PureWhite,
                                         )
                                         Text(
                                             text = if (breakdown.days == 1L) "DAY" else "DAYS",
                                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 2.sp),
-                                            color = TextMutedGray,
+                                            color = TextMuted,
                                         )
                                     }
                                 }
 
-                                // Full Stopwatch Breakdown (Years, Months, Days, Hours, Minutes, Seconds)
+                                // Stopwatch Breakdown inside the card (Months, Days, Hours, Minutes, Seconds - No Years)
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(LiquidCardSurfaceElevated)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(DarkCardElevated)
                                         .padding(14.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
@@ -393,15 +377,14 @@ fun HomeScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceAround,
                                     ) {
-                                        TimeUnitCell(value = breakdown.years, label = "YEARS")
                                         TimeUnitCell(value = breakdown.months, label = "MONTHS")
                                         TimeUnitCell(value = breakdown.days, label = "DAYS")
+                                        TimeUnitCell(value = breakdown.hours, label = "HOURS")
                                     }
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceAround,
                                     ) {
-                                        TimeUnitCell(value = breakdown.hours, label = "HOURS")
                                         TimeUnitCell(value = breakdown.minutes, label = "MINS")
                                         TimeUnitCell(value = breakdown.seconds, label = "SECS")
                                     }
@@ -410,39 +393,39 @@ fun HomeScreen(
                                 Text(
                                     text = "Started on ${SimpleDateFormat("MMM dd, yyyy • HH:mm", Locale.getDefault()).format(Date(featuredStreak.startedAtMillis))}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextMutedGray,
+                                    color = TextMuted,
                                 )
 
-                                // Action Buttons: Start New & Break Streak
+                                // Action Buttons
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     Button(
                                         onClick = onNavigateToNewStreak,
-                                        colors = ButtonDefaults.buttonColors(containerColor = GlassCyan),
-                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = GreenRing),
+                                        shape = RoundedCornerShape(12.dp),
                                         modifier = Modifier
                                             .weight(1f)
-                                            .height(50.dp)
+                                            .height(48.dp)
                                             .testTag("home_start_new_button"),
                                     ) {
-                                        Icon(Icons.Outlined.Add, contentDescription = null, tint = LiquidDarkBackground, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Outlined.Add, contentDescription = null, tint = PureBlack, modifier = Modifier.size(18.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("START NEW", color = LiquidDarkBackground, fontWeight = FontWeight.Black)
+                                        Text("START NEW", color = PureBlack, fontWeight = FontWeight.Black)
                                     }
 
                                     Button(
                                         onClick = { showBreakDialog = true },
-                                        colors = ButtonDefaults.buttonColors(containerColor = GlassRed.copy(alpha = 0.2f)),
-                                        shape = RoundedCornerShape(14.dp),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, GlassRed.copy(alpha = 0.5f)),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AccentRed.copy(alpha = 0.2f)),
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, AccentRed.copy(alpha = 0.5f)),
                                         modifier = Modifier
                                             .weight(1f)
-                                            .height(50.dp)
+                                            .height(48.dp)
                                             .testTag("home_break_streak_button"),
                                     ) {
-                                        Text("BREAK STREAK", color = GlassRed, fontWeight = FontWeight.Black)
+                                        Text("BREAK STREAK", color = AccentRed, fontWeight = FontWeight.Black)
                                     }
                                 }
                             }
@@ -452,9 +435,9 @@ fun HomeScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(24.dp))
-                                    .background(LiquidCardSurface)
-                                    .border(1.dp, LiquidBorder, RoundedCornerShape(24.dp))
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(DarkCard)
+                                    .border(1.dp, DarkBorder, RoundedCornerShape(20.dp))
                                     .padding(32.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -468,27 +451,27 @@ fun HomeScreen(
                                 Text(
                                     text = "Start your journey today and build unbreakable daily discipline.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextMutedGray,
+                                    color = TextMuted,
                                     textAlign = TextAlign.Center,
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Button(
                                     onClick = onNavigateToNewStreak,
-                                    colors = ButtonDefaults.buttonColors(containerColor = GlassCyan),
-                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = GreenRing),
+                                    shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(50.dp)
+                                        .height(48.dp)
                                         .testTag("home_start_first_streak_button"),
                                 ) {
-                                    Text("START NEW JOURNEY", color = LiquidDarkBackground, fontWeight = FontWeight.Black)
+                                    Text("START NEW JOURNEY", color = PureBlack, fontWeight = FontWeight.Black)
                                 }
                             }
                         }
                     }
 
                     item {
-                        // Embedded Glass Video Player Card (bottom corner / widget as requested)
+                        // Local Educational Video Player Section at the bottom corner
                         GlassVideoPlayerCard()
                     }
 
@@ -498,14 +481,14 @@ fun HomeScreen(
                 }
             }
 
-            // Glass Sidebar Drawer
-            GlassSidebar(
+            // Rank & Navigation Sidebar
+            RankSidebar(
                 isOpen = isSidebarOpen,
+                currentBestDays = bestDays,
                 onClose = { isSidebarOpen = false },
                 onNavigateHome = { },
                 onNavigateNewStreak = onNavigateToNewStreak,
                 onNavigateHistory = onNavigateToHistory,
-                onNavigateAchievements = onNavigateToAchievements,
                 onNavigateSettings = onNavigateToSettings,
             )
         }
@@ -538,8 +521,7 @@ fun TimeUnitCell(value: Long, label: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
-            color = TextMutedGray,
+            color = TextMuted,
         )
     }
 }
-

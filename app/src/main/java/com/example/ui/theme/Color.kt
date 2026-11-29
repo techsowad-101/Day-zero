@@ -2,35 +2,44 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Dark Gray Liquid Glass Palette
-val LiquidDarkBackground = Color(0xFF0C0C0E)
-val LiquidCardSurface = Color(0x12FFFFFF) // 7% white translucent glass
-val LiquidCardSurfaceElevated = Color(0x1CFFFFFF) // 11% white translucent glass
-val LiquidBorder = Color(0x26FFFFFF) // 15% white subtle border
-val LiquidBorderHighlight = Color(0x4DFFFFFF) // 30% white reflection
+// Pure Black & Minimal Dark Theme (Reference No Fap style)
+val PureBlack = Color(0xFF000000)
+val DarkCard = Color(0xFF141414)
+val DarkCardElevated = Color(0xFF1F1F23)
+val DarkBorder = Color(0xFF2E2E35)
 
 val PureWhite = Color(0xFFFFFFFF)
-val TextLightGray = Color(0xFFE2E8F0)
-val TextMutedGray = Color(0xFF94A3B8)
-val TextDarkSubtle = Color(0xFF64748B)
+val TextLightGray = Color(0xFFE5E7EB)
+val TextMuted = Color(0xFF9CA3AF)
+val TextSubtle = Color(0xFF6B7280)
 
-val GlassCyan = Color(0xFF06B6D4)
-val GlassSilver = Color(0xFFCBD5E1)
-val GlassGreen = Color(0xFF10B981)
-val GlassGold = Color(0xFFF59E0B)
-val GlassRed = Color(0xFFEF4444)
+val GreenRing = Color(0xFF22C55E)
+val EmeraldGlow = Color(0xFF16A34A)
+val AccentRed = Color(0xFFEF4444)
+val AccentGold = Color(0xFFF59E0B)
+val AccentCyan = Color(0xFF06B6D4)
 
-// Compatibility Aliases for Theme Color Names
-val DarkBackground = LiquidDarkBackground
-val DarkSurface = LiquidCardSurface
-val DarkSurfaceVariant = LiquidCardSurfaceElevated
-val DarkCardBorder = LiquidBorder
-val TextMuted = TextMutedGray
-val TextSubtle = TextDarkSubtle
-val NeonCyan = GlassCyan
-val NeonGreen = GlassGreen
-val WarmGold = GlassGold
-val AlertRed = GlassRed
-val ElectricPurple = GlassCyan
-val VibrantBlue = GlassCyan
-val NeonPink = GlassGold
+// Liquid Glass & AMOLED Compatibility Aliases
+val LiquidDarkBackground = PureBlack
+val LiquidCardSurface = DarkCard
+val LiquidCardSurfaceElevated = DarkCardElevated
+val LiquidBorder = DarkBorder
+val LiquidBorderHighlight = DarkBorder
+val TextMutedGray = TextMuted
+val TextDarkSubtle = TextSubtle
+val GlassCyan = AccentCyan
+val GlassSilver = TextMuted
+val GlassGreen = GreenRing
+val GlassGold = AccentGold
+val GlassRed = AccentRed
+val AlertRed = AccentRed
+val DarkBackground = PureBlack
+val DarkSurface = DarkCard
+val DarkSurfaceVariant = DarkCardElevated
+val DarkCardBorder = DarkBorder
+val NeonCyan = AccentCyan
+val NeonGreen = GreenRing
+val WarmGold = AccentGold
+val ElectricPurple = AccentCyan
+val VibrantBlue = AccentCyan
+val NeonPink = AccentGold

@@ -265,7 +265,7 @@ class StreakRepository(private val database: AppDatabase) {
             StreakEntity(
                 id = UUID.randomUUID().toString(),
                 title = "Study Focus",
-                colorKey = StreakColor.BLUE.name,
+                colorKey = StreakColor.GREEN.name,
                 iconKey = StreakIcon.BOOK.name,
                 startedAtMillis = nowMillis - day24Offset,
                 milestoneDays = 30L,
@@ -276,7 +276,7 @@ class StreakRepository(private val database: AppDatabase) {
             StreakEntity(
                 id = UUID.randomUUID().toString(),
                 title = "No Social Media",
-                colorKey = StreakColor.PINK.name,
+                colorKey = StreakColor.CYAN.name,
                 iconKey = StreakIcon.NO_PHONE.name,
                 startedAtMillis = nowMillis - day11Offset,
                 milestoneDays = 21L,

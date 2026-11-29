@@ -13,12 +13,10 @@ import androidx.compose.material.icons.outlined.PhonelinkErase
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.ui.theme.ElectricPurple
-import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.NeonGreen
-import com.example.ui.theme.NeonPink
-import com.example.ui.theme.VibrantBlue
-import com.example.ui.theme.WarmGold
+import com.example.ui.theme.AccentCyan
+import com.example.ui.theme.AccentGold
+import com.example.ui.theme.GreenRing
+import com.example.ui.theme.PureWhite
 import java.time.Duration
 import java.time.Instant
 import java.time.Period
@@ -29,16 +27,14 @@ enum class StreakColor(
     val label: String,
     val accent: Color,
 ) {
-    CYAN("Cyan", NeonCyan),
-    GREEN("Green", NeonGreen),
-    PURPLE("Purple", ElectricPurple),
-    BLUE("Blue", VibrantBlue),
-    GOLD("Gold", WarmGold),
-    PINK("Pink", NeonPink);
+    GREEN("Green", GreenRing),
+    CYAN("Cyan", AccentCyan),
+    GOLD("Gold", AccentGold),
+    WHITE("White", PureWhite);
 
     companion object {
         fun fromKey(raw: String?): StreakColor =
-            entries.firstOrNull { it.name == raw } ?: BLUE
+            entries.firstOrNull { it.name == raw } ?: GREEN
     }
 }
 
@@ -74,7 +70,7 @@ data class Streak(
     val id: String = "",
     val userId: String = "local_user",
     val title: String = "",
-    val colorKey: String = StreakColor.BLUE.name,
+    val colorKey: String = StreakColor.GREEN.name,
     val iconKey: String = StreakIcon.STAR.name,
     val startedAtMillis: Long = 0L,
     val milestoneDays: Long = 30L,
@@ -92,7 +88,7 @@ data class StreakHistoryEntry(
     val userId: String = "local_user",
     val streakId: String = "",
     val streakTitle: String = "",
-    val colorKey: String = StreakColor.BLUE.name,
+    val colorKey: String = StreakColor.GREEN.name,
     val iconKey: String = StreakIcon.STAR.name,
     val durationMillis: Long = 0L,
     val daysAchieved: Long = 0L,
@@ -173,12 +169,10 @@ data class RankInfo(
 )
 
 val RANK_TIERS = listOf(
-    RankInfo("Beginner", 1L, "Completed 1 day of your streak", "🌱"),
-    RankInfo("Novice", 3L, "Maintained discipline for 3 days", "⚡"),
-    RankInfo("Intermediate", 7L, "A full week of unbreakable focus", "🛡️"),
-    RankInfo("Advanced", 30L, "Conquered a full month of dedication", "🔥"),
-    RankInfo("Expert", 90L, "3 months of elite consistency", "💎"),
-    RankInfo("Legend", 365L, "A full year of absolute mastery", "👑"),
+    RankInfo("Noob", 0L, "Starting your discipline journey", "🌱"),
+    RankInfo("Novice", 3L, "Building consistent momentum", "⚡"),
+    RankInfo("Chad", 7L, "A full week of unbreakable focus", "🛡️"),
+    RankInfo("Giga Chad", 30L, "Ultimate mastery and elite discipline", "👑"),
 )
 
 fun calculateUserRank(maxDaysAchieved: Long): RankInfo {
