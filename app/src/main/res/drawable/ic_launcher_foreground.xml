@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/streakup_icon_1795920821009"
+        android:drawable="@drawable/dayzero_logo"
         android:gravity="center" />
 </layer-list>
