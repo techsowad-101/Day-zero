@@ -2,44 +2,69 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Pure Black & Minimal Dark Theme (Reference No Fap style)
-val PureBlack = Color(0xFF000000)
-val DarkCard = Color(0xFF141414)
-val DarkCardElevated = Color(0xFF1F1F23)
-val DarkBorder = Color(0xFF2E2E35)
+// iPhone-Inspired Liquid Glass Dark Palette
+val ObsidianBg = Color(0xFF050508)
+val CharcoalBg = Color(0xFF0B0C10)
+val CharcoalElevated = Color(0xFF15171F)
+val GlassSurfaceSolid = Color(0xFF101218)
 
+// Frosted Glass Fill & Specular Borders
+val GlassFillTop = Color(0x22FFFFFF)
+val GlassFillBottom = Color(0x0AFFFFFF)
+val GlassFillElevatedTop = Color(0x30FFFFFF)
+val GlassFillElevatedBottom = Color(0x12FFFFFF)
+val GlassBorderTop = Color(0x4DFFFFFF)
+val GlassBorderBottom = Color(0x14FFFFFF)
+
+// Typography Colors
 val PureWhite = Color(0xFFFFFFFF)
-val TextLightGray = Color(0xFFE5E7EB)
-val TextMuted = Color(0xFF9CA3AF)
-val TextSubtle = Color(0xFF6B7280)
+val GlassTextPrimary = Color(0xFFF8FAFC)
+val GlassTextSecondary = Color(0xFFD1D5DB)
+val GlassTextMuted = Color(0xFF94A3B8)
+val GlassTextSubtle = Color(0xFF64748B)
 
-val GreenRing = Color(0xFF22C55E)
-val EmeraldGlow = Color(0xFF16A34A)
-val AccentRed = Color(0xFFEF4444)
-val AccentGold = Color(0xFFF59E0B)
-val AccentCyan = Color(0xFF06B6D4)
+// Customizable Ring Preset Colors (Apple-inspired vibrant spectrum)
+val RingGreen = Color(0xFF30D158)
+val RingBlue = Color(0xFF0A84FF)
+val RingWhite = Color(0xFFF5F7FA)
+val RingPurple = Color(0xFFBF5AF2)
+val RingCyan = Color(0xFF5AC8FA)
 
-// Liquid Glass & AMOLED Compatibility Aliases
-val LiquidDarkBackground = PureBlack
-val LiquidCardSurface = DarkCard
-val LiquidCardSurfaceElevated = DarkCardElevated
-val LiquidBorder = DarkBorder
-val LiquidBorderHighlight = DarkBorder
-val TextMutedGray = TextMuted
-val TextDarkSubtle = TextSubtle
-val GlassCyan = AccentCyan
-val GlassSilver = TextMuted
-val GlassGreen = GreenRing
+// Semantic Accents
+val GreenRing = RingGreen
+val EmeraldGlow = Color(0xFF1DB954)
+val AccentRed = Color(0xFFFF453A)
+val AccentGold = Color(0xFFFFD60A)
+val AccentCyan = RingCyan
+
+// Compatibility Aliases
+val PureBlack = ObsidianBg
+val DarkCard = GlassSurfaceSolid
+val DarkCardElevated = CharcoalElevated
+val DarkBorder = Color(0x28FFFFFF)
+val TextLightGray = GlassTextSecondary
+val TextMuted = GlassTextMuted
+val TextSubtle = GlassTextSubtle
+val LiquidDarkBackground = ObsidianBg
+val LiquidCardSurface = GlassSurfaceSolid
+val LiquidCardSurfaceElevated = CharcoalElevated
+val LiquidBorder = GlassBorderTop
+val LiquidBorderHighlight = GlassBorderTop
+val TextMutedGray = GlassTextMuted
+val TextDarkSubtle = GlassTextSubtle
+val GlassCyan = RingCyan
+val GlassSilver = GlassTextMuted
+val GlassGreen = RingGreen
 val GlassGold = AccentGold
 val GlassRed = AccentRed
 val AlertRed = AccentRed
-val DarkBackground = PureBlack
-val DarkSurface = DarkCard
-val DarkSurfaceVariant = DarkCardElevated
-val DarkCardBorder = DarkBorder
-val NeonCyan = AccentCyan
-val NeonGreen = GreenRing
+val DarkBackground = ObsidianBg
+val DarkSurface = GlassSurfaceSolid
+val DarkSurfaceVariant = CharcoalElevated
+val DarkCardBorder = GlassBorderBottom
+val NeonCyan = RingCyan
+val NeonGreen = RingGreen
 val WarmGold = AccentGold
-val ElectricPurple = AccentCyan
-val VibrantBlue = AccentCyan
+val ElectricPurple = RingPurple
+val VibrantBlue = RingBlue
 val NeonPink = AccentGold

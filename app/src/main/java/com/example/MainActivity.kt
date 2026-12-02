@@ -1,12 +1,14 @@
 package com.example
 
-import android.app.Application
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,7 +52,7 @@ fun StreakUpApp() {
         key = currentUserId,
         factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[APPLICATION_KEY] as? Application) {
+                val app = checkNotNull(this[APPLICATION_KEY]) {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
                 StreakViewModel(
@@ -65,13 +67,17 @@ fun StreakUpApp() {
     NavHost(
         navController = navController,
         startDestination = ROUTE_HOME,
+        enterTransition = { fadeIn(animationSpec = tween(180)) },
+        exitTransition = { fadeOut(animationSpec = tween(140)) },
+        popEnterTransition = { fadeIn(animationSpec = tween(180)) },
+        popExitTransition = { fadeOut(animationSpec = tween(140)) },
     ) {
         composable(ROUTE_HOME) {
             HomeScreen(
                 viewModel = streakViewModel,
                 onNavigateToNewStreak = { navController.navigate(ROUTE_NEW_STREAK) },
-                onNavigateToHistory = { navController.navigate(ROUTE_HISTORY) },
-                onNavigateToSettings = { navController.navigate(ROUTE_SETTINGS) },
+                onNavigateToHistory = { navController.navigate(ROUTE_HISTORY) { launchSingleTop = true } },
+                onNavigateToSettings = { navController.navigate(ROUTE_SETTINGS) { launchSingleTop = true } },
             )
         }
         composable(ROUTE_NEW_STREAK) {
@@ -88,8 +94,8 @@ fun StreakUpApp() {
                 viewModel = streakViewModel,
                 onNavigateHome = { navController.navigate(ROUTE_HOME) { popUpTo(ROUTE_HOME) { inclusive = true } } },
                 onNavigateNewStreak = { navController.navigate(ROUTE_NEW_STREAK) { popUpTo(ROUTE_HOME) } },
-                onNavigateHistory = { },
-                onNavigateSettings = { navController.navigate(ROUTE_SETTINGS) { popUpTo(ROUTE_HOME) } },
+                onNavigateHistory = {},
+                onNavigateSettings = { navController.navigate(ROUTE_SETTINGS) { popUpTo(ROUTE_HOME); launchSingleTop = true } },
             )
         }
         composable(ROUTE_SETTINGS) {
@@ -97,8 +103,8 @@ fun StreakUpApp() {
                 viewModel = streakViewModel,
                 onNavigateHome = { navController.navigate(ROUTE_HOME) { popUpTo(ROUTE_HOME) { inclusive = true } } },
                 onNavigateNewStreak = { navController.navigate(ROUTE_NEW_STREAK) { popUpTo(ROUTE_HOME) } },
-                onNavigateHistory = { navController.navigate(ROUTE_HISTORY) { popUpTo(ROUTE_HOME) } },
-                onNavigateSettings = { },
+                onNavigateHistory = { navController.navigate(ROUTE_HISTORY) { popUpTo(ROUTE_HOME); launchSingleTop = true } },
+                onNavigateSettings = {},
             )
         }
     }

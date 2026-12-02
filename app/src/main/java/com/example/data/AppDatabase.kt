@@ -11,12 +11,15 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "streaks")
 data class StreakEntity(
     @PrimaryKey val id: String,
     val title: String,
+    val description: String = "",
     val colorKey: String,
     val iconKey: String,
     val startedAtMillis: Long,
@@ -46,12 +49,21 @@ data class UserProfileEntity(
     val seededDefaults: Boolean = false,
     val showSeconds: Boolean = true,
     val defaultMilestoneDays: Long = 30L,
+    val ringPresetColor: String = "GREEN",
+    val customRingColorArgb: Long = 0xFF30D158L,
+    val ringThicknessDp: Float = 14f,
+    val ringGlowIntensity: Float = 0.65f,
+    val ringAnimationSpeed: Float = 1.0f,
+    val ringBackgroundOpacity: Float = 0.18f,
 )
 
 @Dao
 interface StreakDao {
     @Query("SELECT * FROM streaks ORDER BY featured DESC, startedAtMillis ASC")
     fun observeStreaks(): Flow<List<StreakEntity>>
+
+    @Query("SELECT COUNT(*) FROM streaks")
+    suspend fun getStreakCount(): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertStreak(streak: StreakEntity)
@@ -83,13 +95,28 @@ interface UserProfileDao {
     @Query("SELECT * FROM user_profile WHERE id = 'default_user'")
     fun observeProfile(): Flow<UserProfileEntity?>
 
+    @Query("SELECT * FROM user_profile WHERE id = 'default_user' LIMIT 1")
+    suspend fun getProfileOnce(): UserProfileEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertProfile(profile: UserProfileEntity)
 }
 
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE streaks ADD COLUMN description TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE user_profile ADD COLUMN ringPresetColor TEXT NOT NULL DEFAULT 'GREEN'")
+        db.execSQL("ALTER TABLE user_profile ADD COLUMN customRingColorArgb INTEGER NOT NULL DEFAULT 4281389400")
+        db.execSQL("ALTER TABLE user_profile ADD COLUMN ringThicknessDp REAL NOT NULL DEFAULT 14.0")
+        db.execSQL("ALTER TABLE user_profile ADD COLUMN ringGlowIntensity REAL NOT NULL DEFAULT 0.65")
+        db.execSQL("ALTER TABLE user_profile ADD COLUMN ringAnimationSpeed REAL NOT NULL DEFAULT 1.0")
+        db.execSQL("ALTER TABLE user_profile ADD COLUMN ringBackgroundOpacity REAL NOT NULL DEFAULT 0.18")
+    }
+}
+
 @Database(
     entities = [StreakEntity::class, HistoryEntity::class, UserProfileEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -107,7 +134,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "streakup.db"
-                ).build()
+                )
+                    .addMigrations(MIGRATION_1_2)
+                    .build()
                 INSTANCE = instance
                 instance
             }

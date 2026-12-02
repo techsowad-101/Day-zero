@@ -3,7 +3,6 @@ package com.example.model
 import androidx.annotation.Keep
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.Code
@@ -17,6 +16,11 @@ import com.example.ui.theme.AccentCyan
 import com.example.ui.theme.AccentGold
 import com.example.ui.theme.GreenRing
 import com.example.ui.theme.PureWhite
+import com.example.ui.theme.RingBlue
+import com.example.ui.theme.RingCyan
+import com.example.ui.theme.RingGreen
+import com.example.ui.theme.RingPurple
+import com.example.ui.theme.RingWhite
 import java.time.Duration
 import java.time.Instant
 import java.time.Period
@@ -36,6 +40,40 @@ enum class StreakColor(
         fun fromKey(raw: String?): StreakColor =
             entries.firstOrNull { it.name == raw } ?: GREEN
     }
+}
+
+enum class RingPresetColor(
+    val label: String,
+    val color: Color,
+) {
+    GREEN("Green", RingGreen),
+    BLUE("Blue", RingBlue),
+    WHITE("White", RingWhite),
+    PURPLE("Purple", RingPurple),
+    CYAN("Cyan", RingCyan),
+    CUSTOM("Custom", RingGreen);
+
+    companion object {
+        fun fromKey(raw: String?): RingPresetColor =
+            entries.firstOrNull { it.name == raw } ?: GREEN
+    }
+}
+
+@Keep
+data class RingAppearance(
+    val preset: RingPresetColor = RingPresetColor.GREEN,
+    val customColorArgb: Long = 0xFF30D158L,
+    val thicknessDp: Float = 14f,
+    val glowIntensity: Float = 0.65f,
+    val animationSpeed: Float = 1.0f,
+    val backgroundOpacity: Float = 0.18f,
+) {
+    val resolvedColor: Color
+        get() = if (preset == RingPresetColor.CUSTOM) {
+            Color(customColorArgb.toInt())
+        } else {
+            preset.color
+        }
 }
 
 enum class StreakIcon(
@@ -63,6 +101,7 @@ data class UserProfile(
     val seededDefaults: Boolean = false,
     val showSeconds: Boolean = true,
     val defaultMilestoneDays: Long = 30L,
+    val ringAppearance: RingAppearance = RingAppearance(),
 )
 
 @Keep
@@ -70,6 +109,7 @@ data class Streak(
     val id: String = "",
     val userId: String = "local_user",
     val title: String = "",
+    val description: String = "",
     val colorKey: String = StreakColor.GREEN.name,
     val iconKey: String = StreakIcon.STAR.name,
     val startedAtMillis: Long = 0L,
@@ -98,6 +138,40 @@ data class StreakHistoryEntry(
 ) {
     val streakColor: StreakColor get() = StreakColor.fromKey(colorKey)
     val streakIcon: StreakIcon get() = StreakIcon.fromKey(iconKey)
+}
+
+data class CycleDuration(
+    val totalDays: Long,
+    val hours: Long,
+    val minutes: Long,
+    val seconds: Long,
+    val cycleProgress: Float,
+    val totalMillis: Long,
+)
+
+private const val DAY_MILLIS = 86_400_000L
+
+fun calculateCycleDuration(startedAtMillis: Long, nowMillis: Long): CycleDuration {
+    val elapsed = (nowMillis - startedAtMillis).coerceAtLeast(0L)
+    if (elapsed == 0L) {
+        return CycleDuration(0L, 0L, 0L, 0L, 0f, 0L)
+    }
+    val totalDays = elapsed / DAY_MILLIS
+    val cycleMillis = elapsed % DAY_MILLIS
+    val cycleSeconds = cycleMillis / 1000L
+    val hours = cycleSeconds / 3600L
+    val minutes = (cycleSeconds % 3600L) / 60L
+    val seconds = cycleSeconds % 60L
+    val cycleProgress = (cycleMillis.toDouble() / DAY_MILLIS.toDouble()).toFloat().coerceIn(0f, 1f)
+
+    return CycleDuration(
+        totalDays = totalDays,
+        hours = hours,
+        minutes = minutes,
+        seconds = seconds,
+        cycleProgress = cycleProgress,
+        totalMillis = elapsed,
+    )
 }
 
 data class PreciseDuration(
@@ -184,4 +258,3 @@ sealed interface UiState<out T> {
     data class Success<T>(val data: T) : UiState<T>
     data class Error(val message: String) : UiState<Nothing>
 }
-

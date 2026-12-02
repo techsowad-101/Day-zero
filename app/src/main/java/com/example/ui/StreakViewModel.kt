@@ -4,12 +4,14 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.StreakRepository
+import com.example.model.RingAppearance
 import com.example.model.Streak
 import com.example.model.StreakColor
 import com.example.model.StreakHistoryEntry
 import com.example.model.StreakIcon
 import com.example.model.UiState
 import com.example.model.UserProfile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -60,12 +62,6 @@ class StreakViewModel(
             initialValue = UiState.Loading,
         )
 
-    private val _searchQuery = MutableStateFlow("")
-    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
-
-    private val _isSearchVisible = MutableStateFlow(false)
-    val isSearchVisible: StateFlow<Boolean> = _isSearchVisible.asStateFlow()
-
     private val _isMutating = MutableStateFlow(false)
     val isMutating: StateFlow<Boolean> = _isMutating.asStateFlow()
 
@@ -73,21 +69,11 @@ class StreakViewModel(
     val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.ensureInitializedAndSeeded(currentUserId).onFailure { err ->
                 _statusMessage.value = err.message ?: "Unable to initialize streaks"
             }
         }
-    }
-
-    fun toggleSearch() {
-        val next = !_isSearchVisible.value
-        _isSearchVisible.value = next
-        if (!next) _searchQuery.value = ""
-    }
-
-    fun updateSearchQuery(query: String) {
-        _searchQuery.value = query
     }
 
     fun clearStatusMessage() {
@@ -97,7 +83,7 @@ class StreakViewModel(
     fun selectFeaturedStreak(streak: Streak) {
         val current = (streaksState.value as? UiState.Success)?.data ?: return
         if (streak.featured) return
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.setFeaturedStreak(currentUserId, streak.id, current)
                 .onFailure { err ->
                     _statusMessage.value = err.message ?: "Could not focus streak"
@@ -107,6 +93,7 @@ class StreakViewModel(
 
     fun createStreak(
         title: String,
+        description: String = "",
         color: StreakColor,
         icon: StreakIcon,
         milestoneDays: Long,
@@ -119,6 +106,7 @@ class StreakViewModel(
             val result = repository.createStreak(
                 userId = currentUserId,
                 title = title,
+                description = description,
                 color = color,
                 icon = icon,
                 milestoneDays = milestoneDays,
@@ -147,7 +135,7 @@ class StreakViewModel(
             )
             _isMutating.value = false
             result.onSuccess {
-                _statusMessage.value = "\"${streak.title}\" restarted & logged to History"
+                _statusMessage.value = "\"${streak.title}\" logged to History & reset"
             }.onFailure { err ->
                 _statusMessage.value = err.message ?: "Failed to restart streak"
             }
@@ -168,7 +156,7 @@ class StreakViewModel(
     }
 
     fun deleteHistoryEntry(entryId: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.deleteHistoryEntry(currentUserId, entryId)
                 .onFailure { err ->
                     _statusMessage.value = err.message ?: "Failed to delete history entry"
@@ -177,10 +165,19 @@ class StreakViewModel(
     }
 
     fun updatePreferences(showSeconds: Boolean, defaultMilestoneDays: Long) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.updatePreferences(currentUserId, showSeconds, defaultMilestoneDays)
                 .onFailure { err ->
                     _statusMessage.value = err.message ?: "Failed to save settings"
+                }
+        }
+    }
+
+    fun updateRingAppearance(ringAppearance: RingAppearance) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updateRingAppearance(ringAppearance)
+                .onFailure { err ->
+                    _statusMessage.value = err.message ?: "Failed to save ring appearance"
                 }
         }
     }

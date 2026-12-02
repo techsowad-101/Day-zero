@@ -1,6 +1,8 @@
 package com.example.data
 
 import android.content.Context
+import com.example.model.RingAppearance
+import com.example.model.RingPresetColor
 import com.example.model.Streak
 import com.example.model.StreakColor
 import com.example.model.StreakHistoryEntry
@@ -27,6 +29,14 @@ class StreakRepository(private val database: AppDatabase) {
                 seededDefaults = entity.seededDefaults,
                 showSeconds = entity.showSeconds,
                 defaultMilestoneDays = entity.defaultMilestoneDays,
+                ringAppearance = RingAppearance(
+                    preset = RingPresetColor.fromKey(entity.ringPresetColor),
+                    customColorArgb = entity.customRingColorArgb,
+                    thicknessDp = entity.ringThicknessDp,
+                    glowIntensity = entity.ringGlowIntensity,
+                    animationSpeed = entity.ringAnimationSpeed,
+                    backgroundOpacity = entity.ringBackgroundOpacity,
+                ),
             )
         }
 
@@ -37,6 +47,7 @@ class StreakRepository(private val database: AppDatabase) {
                     id = e.id,
                     userId = userId,
                     title = e.title,
+                    description = e.description,
                     colorKey = e.colorKey,
                     iconKey = e.iconKey,
                     startedAtMillis = e.startedAtMillis,
@@ -69,12 +80,15 @@ class StreakRepository(private val database: AppDatabase) {
 
     suspend fun ensureInitializedAndSeeded(userId: String): Result<Unit> {
         return try {
-            val profile = profileDao.observeProfile()
-            // If needed, seed initial profile & starter streaks
-            // We can check if any streaks exist
-            // Let's check via a simple query or upsert profile
-            val defaultProfile = UserProfileEntity(id = "default_user", seededDefaults = true)
-            profileDao.upsertProfile(defaultProfile)
+            val existingProfile = profileDao.getProfileOnce()
+            if (existingProfile == null) {
+                val defaultProfile = UserProfileEntity(id = "default_user", seededDefaults = true)
+                profileDao.upsertProfile(defaultProfile)
+                if (streakDao.getStreakCount() == 0) {
+                    val now = System.currentTimeMillis()
+                    starterStreakEntities(now).forEach { streakDao.insertStreak(it) }
+                }
+            }
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
@@ -95,6 +109,7 @@ class StreakRepository(private val database: AppDatabase) {
     suspend fun createStreak(
         userId: String,
         title: String,
+        description: String,
         color: StreakColor,
         icon: StreakIcon,
         milestoneDays: Long,
@@ -104,6 +119,7 @@ class StreakRepository(private val database: AppDatabase) {
     ): Result<Unit> {
         return try {
             val cleanTitle = title.trim()
+            val cleanDescription = description.trim().take(200)
             require(cleanTitle.length in 1..50) { "Streak name must be 1 to 50 characters." }
             require(milestoneDays in 1L..3650L) { "Milestone days must be between 1 and 3650." }
 
@@ -112,6 +128,7 @@ class StreakRepository(private val database: AppDatabase) {
                     val updatedPrev = StreakEntity(
                         id = prev.id,
                         title = prev.title,
+                        description = prev.description,
                         colorKey = prev.colorKey,
                         iconKey = prev.iconKey,
                         startedAtMillis = prev.startedAtMillis,
@@ -128,6 +145,7 @@ class StreakRepository(private val database: AppDatabase) {
             val newEntity = StreakEntity(
                 id = newId,
                 title = cleanTitle,
+                description = cleanDescription,
                 colorKey = color.name,
                 iconKey = icon.name,
                 startedAtMillis = startedAtMillis,
@@ -155,6 +173,7 @@ class StreakRepository(private val database: AppDatabase) {
                     val updated = StreakEntity(
                         id = streak.id,
                         title = streak.title,
+                        description = streak.description,
                         colorKey = streak.colorKey,
                         iconKey = streak.iconKey,
                         startedAtMillis = streak.startedAtMillis,
@@ -203,6 +222,7 @@ class StreakRepository(private val database: AppDatabase) {
             val updatedStreak = StreakEntity(
                 id = streak.id,
                 title = streak.title,
+                description = streak.description,
                 colorKey = streak.colorKey,
                 iconKey = streak.iconKey,
                 startedAtMillis = safeEnd,
@@ -242,13 +262,34 @@ class StreakRepository(private val database: AppDatabase) {
         defaultMilestoneDays: Long,
     ): Result<Unit> {
         return try {
-            val profile = UserProfileEntity(
-                id = "default_user",
-                seededDefaults = true,
-                showSeconds = showSeconds,
-                defaultMilestoneDays = defaultMilestoneDays,
+            val current = profileDao.getProfileOnce() ?: UserProfileEntity(id = "default_user", seededDefaults = true)
+            profileDao.upsertProfile(
+                current.copy(
+                    seededDefaults = true,
+                    showSeconds = showSeconds,
+                    defaultMilestoneDays = defaultMilestoneDays,
+                )
             )
-            profileDao.upsertProfile(profile)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateRingAppearance(ringAppearance: RingAppearance): Result<Unit> {
+        return try {
+            val current = profileDao.getProfileOnce() ?: UserProfileEntity(id = "default_user", seededDefaults = true)
+            profileDao.upsertProfile(
+                current.copy(
+                    seededDefaults = true,
+                    ringPresetColor = ringAppearance.preset.name,
+                    customRingColorArgb = ringAppearance.customColorArgb,
+                    ringThicknessDp = ringAppearance.thicknessDp.coerceIn(6f, 24f),
+                    ringGlowIntensity = ringAppearance.glowIntensity.coerceIn(0f, 1f),
+                    ringAnimationSpeed = ringAppearance.animationSpeed.coerceIn(0.25f, 2.0f),
+                    ringBackgroundOpacity = ringAppearance.backgroundOpacity.coerceIn(0.05f, 0.60f),
+                )
+            )
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
@@ -256,53 +297,31 @@ class StreakRepository(private val database: AppDatabase) {
     }
 
     private fun starterStreakEntities(nowMillis: Long): List<StreakEntity> {
-        val day24Offset = ((24L * 86_400L) + (8L * 3_600L) + (32L * 60L) + 15L) * 1000L
+        val day7Offset = ((7L * 86_400L) + (8L * 3_600L) + (32L * 60L) + 45L) * 1000L
         val day11Offset = ((11L * 86_400L) + (4L * 3_600L) + (12L * 60L)) * 1000L
-        val day16Offset = ((16L * 86_400L) + (14L * 3_600L) + (5L * 60L)) * 1000L
-        val day5Offset = ((5L * 86_400L) + (2L * 3_600L) + (40L * 60L)) * 1000L
 
         return listOf(
             StreakEntity(
                 id = UUID.randomUUID().toString(),
-                title = "Study Focus",
+                title = "Clean Focus",
+                description = "Daily clarity and unbreakable self-control.",
                 colorKey = StreakColor.GREEN.name,
-                iconKey = StreakIcon.BOOK.name,
-                startedAtMillis = nowMillis - day24Offset,
+                iconKey = StreakIcon.BOLT.name,
+                startedAtMillis = nowMillis - day7Offset,
                 milestoneDays = 30L,
-                bestDurationMillis = day24Offset,
+                bestDurationMillis = day7Offset,
                 restartCount = 0L,
                 featured = true,
             ),
             StreakEntity(
                 id = UUID.randomUUID().toString(),
                 title = "No Social Media",
+                description = "Stay present and avoid mindless scrolling.",
                 colorKey = StreakColor.CYAN.name,
                 iconKey = StreakIcon.NO_PHONE.name,
                 startedAtMillis = nowMillis - day11Offset,
                 milestoneDays = 21L,
                 bestDurationMillis = day11Offset,
-                restartCount = 0L,
-                featured = false,
-            ),
-            StreakEntity(
-                id = UUID.randomUUID().toString(),
-                title = "Fitness",
-                colorKey = StreakColor.GREEN.name,
-                iconKey = StreakIcon.FITNESS.name,
-                startedAtMillis = nowMillis - day16Offset,
-                milestoneDays = 30L,
-                bestDurationMillis = day16Offset,
-                restartCount = 0L,
-                featured = false,
-            ),
-            StreakEntity(
-                id = UUID.randomUUID().toString(),
-                title = "Personal Goals",
-                colorKey = StreakColor.GOLD.name,
-                iconKey = StreakIcon.STAR.name,
-                startedAtMillis = nowMillis - day5Offset,
-                milestoneDays = 14L,
-                bestDurationMillis = day5Offset,
                 restartCount = 0L,
                 featured = false,
             ),

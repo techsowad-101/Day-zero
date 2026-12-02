@@ -1,6 +1,6 @@
 {
-  "name": "StreakUp",
-  "description": "A Neo-Brutalism streak and habit tracker with live timers, colorful habit cards, history, and cloud sync.",
+  "name": "DAYZERO",
+  "description": "A Liquid Glass offline streak tracker with a 24-hour animated circular timer, custom ring appearance, rank progression, and streak history.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

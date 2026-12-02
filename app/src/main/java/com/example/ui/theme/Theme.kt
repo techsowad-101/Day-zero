@@ -7,36 +7,36 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-private val ReferenceColorScheme = darkColorScheme(
-    primary = GreenRing,
-    onPrimary = PureBlack,
-    primaryContainer = DarkCardElevated,
-    onPrimaryContainer = GreenRing,
+private val LiquidGlassColorScheme = darkColorScheme(
+    primary = RingGreen,
+    onPrimary = ObsidianBg,
+    primaryContainer = CharcoalElevated,
+    onPrimaryContainer = RingGreen,
     secondary = PureWhite,
-    onSecondary = PureBlack,
-    secondaryContainer = DarkCardElevated,
-    onSecondaryContainer = PureWhite,
+    onSecondary = ObsidianBg,
+    secondaryContainer = CharcoalElevated,
+    onSecondaryContainer = GlassTextPrimary,
     tertiary = AccentGold,
-    onTertiary = PureBlack,
-    tertiaryContainer = DarkCardElevated,
+    onTertiary = ObsidianBg,
+    tertiaryContainer = CharcoalElevated,
     onTertiaryContainer = AccentGold,
-    background = PureBlack,
-    onBackground = PureWhite,
-    surface = DarkCard,
-    onSurface = PureWhite,
-    surfaceVariant = DarkCardElevated,
-    onSurfaceVariant = TextMuted,
-    outline = DarkBorder,
-    outlineVariant = DarkBorder,
+    background = ObsidianBg,
+    onBackground = GlassTextPrimary,
+    surface = GlassSurfaceSolid,
+    onSurface = GlassTextPrimary,
+    surfaceVariant = CharcoalElevated,
+    onSurfaceVariant = GlassTextMuted,
+    outline = GlassBorderTop,
+    outlineVariant = GlassBorderBottom,
     error = AccentRed,
     onError = PureWhite,
 )
 
-private val ReferenceShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+private val LiquidGlassShapes = Shapes(
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(34.dp),
 )
 
 @Composable
@@ -44,9 +44,9 @@ fun StreakUpTheme(
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = ReferenceColorScheme,
+        colorScheme = LiquidGlassColorScheme,
         typography = StreakTypography,
-        shapes = ReferenceShapes,
+        shapes = LiquidGlassShapes,
         content = content,
     )
 }
